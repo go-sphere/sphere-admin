@@ -1,15 +1,29 @@
-const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
-const date = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
-// The UI text is English, whatever the language of the browser.
-const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto", style: "short" });
+import { localeTag, messages } from "./locale";
+
+function createFormats(tag: string) {
+  return {
+    tag,
+    dateTime: new Intl.DateTimeFormat(tag, { dateStyle: "medium", timeStyle: "short" }),
+    date: new Intl.DateTimeFormat(tag, { dateStyle: "medium" }),
+    relative: new Intl.RelativeTimeFormat(tag, { numeric: "auto", style: "short" }),
+  };
+}
+
+let cached: ReturnType<typeof createFormats> | undefined;
+
+/** They are slow to create, and this module loads before the app has set its language. */
+function formats() {
+  if (cached?.tag !== localeTag()) cached = createFormats(localeTag());
+  return cached;
+}
 
 /** Formats the Unix seconds the API uses for timestamps. The API leaves out a zero. */
 export function formatTime(seconds: number | null | undefined): string {
-  return seconds ? dateTime.format(seconds * 1000) : "—";
+  return seconds ? formats().dateTime.format(seconds * 1000) : "—";
 }
 
 export function formatDate(seconds: number | null | undefined): string {
-  return seconds ? date.format(seconds * 1000) : "—";
+  return seconds ? formats().date.format(seconds * 1000) : "—";
 }
 
 /** Such as "812 B", "4.2 KB" or "18 MB". */
@@ -35,7 +49,8 @@ const units = [
 export function formatRelative(seconds: number, now = Date.now() / 1000): string {
   const distance = seconds - now;
   for (const [unit, size] of units) {
-    if (Math.abs(distance) >= size) return relative.format(Math.trunc(distance / size), unit);
+    if (Math.abs(distance) >= size)
+      return formats().relative.format(Math.trunc(distance / size), unit);
   }
-  return "just now";
+  return messages().justNow;
 }

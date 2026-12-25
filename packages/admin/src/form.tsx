@@ -18,13 +18,14 @@ import {
   DialogTitle,
 } from "@sphere/ui/dialog";
 import { FieldGroup } from "@sphere/ui/field";
-import { Spinner } from "@sphere/ui/spinner";
 import { cn } from "@sphere/ui/utils";
 import { type AnyFormApi, useSelector } from "@tanstack/react-form";
 import { useIsMutating } from "@tanstack/react-query";
 import { type ComponentProps, type FormEvent, type ReactNode, useRef } from "react";
 import { Link, useBeforeUnload, useBlocker } from "react-router";
+import { messages } from "./locale";
 import { listPath } from "./pagination";
+import { Spinner } from "./spinner";
 import { UPLOAD_KEY } from "./upload-fields";
 
 /** Saves the form, or goes to the first field that is wrong. The promise says whether it was saved. */
@@ -69,6 +70,7 @@ export function FormCard(props: {
   children: ReactNode;
 }) {
   const { form, cancelTo, children } = props;
+  const t = messages();
   const cancelled = useRef(false);
   // While it saves, onSave may move on to another page.
   const hasChanges = () =>
@@ -97,10 +99,10 @@ export function FormCard(props: {
               cancelled.current = true;
             }}
           >
-            Cancel
+            {t.cancel}
           </Link>
         </Button>
-        <SaveButton form={form}>Save</SaveButton>
+        <SaveButton form={form}>{t.save}</SaveButton>
       </div>
       <AlertDialog
         open={blocker.state === "blocked"}
@@ -108,13 +110,13 @@ export function FormCard(props: {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Discard your changes?</AlertDialogTitle>
-            <AlertDialogDescription>They have not been saved.</AlertDialogDescription>
+            <AlertDialogTitle>{t.discardTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{t.discardHint}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <AlertDialogCancel>{t.keepEditing}</AlertDialogCancel>
             <Button type="button" variant="destructive" onClick={() => blocker.proceed?.()}>
-              Discard
+              {t.discard}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -163,6 +165,7 @@ export function FormDialog(props: {
   children: ReactNode;
 }) {
   const { form, title, description, submitLabel, open, onOpenChange, children } = props;
+  const t = messages();
   return (
     <Dialog
       open={open}
@@ -172,7 +175,7 @@ export function FormDialog(props: {
         onOpenChange(next);
       }}
     >
-      <DialogContent>
+      <DialogContent closeLabel={t.close}>
         <form
           noValidate
           onSubmit={async (event) => {
@@ -189,7 +192,7 @@ export function FormDialog(props: {
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="outline">
-                Cancel
+                {t.cancel}
               </Button>
             </DialogClose>
             <SaveButton form={form}>{submitLabel}</SaveButton>

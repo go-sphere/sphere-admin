@@ -8,10 +8,11 @@ import {
   AlertDialogTitle,
 } from "@sphere/ui/alert-dialog";
 import { Button } from "@sphere/ui/button";
-import { Spinner } from "@sphere/ui/spinner";
 import { useMutation } from "@tanstack/react-query";
 import { type ComponentProps, type RefObject, useRef, useState } from "react";
 import { Hint } from "./icon-button";
+import { messages } from "./locale";
+import { Spinner } from "./spinner";
 
 /** What to ask before something that cannot be undone. */
 export interface Confirmation {
@@ -30,6 +31,7 @@ export function ConfirmDialog(
   },
 ) {
   const { title, description, open, onOpenChange, onConfirm, opener } = props;
+  const t = messages();
   const action = useMutation({ mutationFn: onConfirm, onSuccess: () => onOpenChange(false) });
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -44,10 +46,10 @@ export function ConfirmDialog(
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={action.isPending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={action.isPending}>{t.cancel}</AlertDialogCancel>
           <Button variant="destructive" disabled={action.isPending} onClick={() => action.mutate()}>
             {action.isPending && <Spinner />}
-            Confirm
+            {t.confirm}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

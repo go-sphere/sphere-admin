@@ -8,13 +8,14 @@ import {
   CommandList,
 } from "@sphere/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@sphere/ui/popover";
-import { Spinner } from "@sphere/ui/spinner";
 import { cn } from "@sphere/ui/utils";
 import { keepPreviousData, type QueryKey, useQuery } from "@tanstack/react-query";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
+import { errorMessage } from "./error-message";
+import { messages } from "./locale";
 import type { Option } from "./options";
-import { errorMessage } from "./query";
+import { Spinner } from "./spinner";
 
 const DEBOUNCE_MS = 250;
 
@@ -103,7 +104,7 @@ function Picker<T extends string | number>(props: PickerProps<T>) {
       <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-56 p-0">
         {/* The server has already searched, so cmdk must not filter its answer again. */}
         <Command shouldFilter={!remote}>
-          <CommandInput placeholder="Search" value={text} onValueChange={setText} />
+          <CommandInput placeholder={messages().search} value={text} onValueChange={setText} />
           <CommandList>
             {query.isLoading ? (
               <div className="flex justify-center p-6 text-muted-foreground">
@@ -111,7 +112,7 @@ function Picker<T extends string | number>(props: PickerProps<T>) {
               </div>
             ) : (
               <CommandEmpty>
-                {query.error ? errorMessage(query.error) : "Nothing found"}
+                {query.error ? errorMessage(query.error) : messages().nothingFound}
               </CommandEmpty>
             )}
             <CommandGroup>
@@ -155,7 +156,7 @@ export function Combobox<T extends string | number>(
     placeholder?: string;
   },
 ) {
-  const { value, onChange, placeholder = "Select…", ...rest } = props;
+  const { value, onChange, placeholder = messages().select, ...rest } = props;
   return (
     <Picker
       {...rest}
@@ -178,7 +179,7 @@ export function MultiCombobox<T extends string | number>(
     placeholder?: string;
   },
 ) {
-  const { value, onChange, placeholder = "Select…", ...rest } = props;
+  const { value, onChange, placeholder = messages().select, ...rest } = props;
   return (
     <Picker
       {...rest}

@@ -1,6 +1,7 @@
 import { cn } from "@sphere/ui/utils";
 import { ImageIcon, ImageOff } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
+import { messages } from "./locale";
 
 const ImageViewer = lazy(async () => ({
   default: (await import("./image-viewer")).ImageViewer,
@@ -17,6 +18,7 @@ export function Thumbnail(props: {
   className?: string;
 }) {
   const { src, alt, gallery, className } = props;
+  const t = messages();
   const [failed, setFailed] = useState<string>();
   const [open, setOpen] = useState(false);
   const frame = cn(
@@ -26,11 +28,7 @@ export function Thumbnail(props: {
   if (!src || src === failed) {
     const Icon = src ? ImageOff : ImageIcon;
     return (
-      <span
-        role="img"
-        aria-label={src ? `${alt}: the picture could not be loaded` : `${alt}: no picture`}
-        className={frame}
-      >
+      <span role="img" aria-label={src ? t.pictureFailed(alt) : t.noPicture(alt)} className={frame}>
         <Icon className="size-4 opacity-60" />
       </span>
     );
@@ -40,7 +38,7 @@ export function Thumbnail(props: {
     <>
       <button
         type="button"
-        aria-label={`View ${alt}`}
+        aria-label={t.viewPicture(alt)}
         className={cn(
           frame,
           "cursor-zoom-in outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",

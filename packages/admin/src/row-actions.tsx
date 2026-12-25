@@ -10,6 +10,7 @@ import { Ellipsis, type LucideIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { type Confirmation, ConfirmDialog } from "./confirm-button";
+import { messages } from "./locale";
 
 export type RowAction = { label: string; icon?: LucideIcon; disabled?: boolean } & (
   | { to: string }
@@ -41,7 +42,7 @@ export function RowActions(props: {
             ref={trigger}
             variant="ghost"
             size="icon"
-            aria-label={`Actions for ${props.label}`}
+            aria-label={messages().actionsFor(props.label)}
           >
             <Ellipsis />
           </Button>

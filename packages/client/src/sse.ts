@@ -27,17 +27,17 @@ async function* readLines(body: ReadableStream<Uint8Array>): AsyncGenerator<stri
   }
 }
 
-/** What a call for readSSE needs: the body as it arrives, for as long as the stream is open. */
-export const sseRequest = { format: "stream", timeout: 0 } as const;
-
 /**
  * Yields the messages of a call to a sphere httpz.WithSSE endpoint and returns on its "done" event:
- * `readSSE(api.xxx(query, { ...sseRequest, signal }))`. Throws ApiError on a failed response or an "error"
- * event, and StreamInterruptedError when the connection ends before either.
+ * `readSSE(api.xxx(query, { signal }))`. Throws ApiError on a failed response or an "error" event, and
+ * StreamInterruptedError when the connection ends before either.
+ *
+ * The timeout of the call ends when the server starts to answer. sphere does that with the first message,
+ * so pass `timeout: 0` for a stream that may be silent at first.
  */
-export async function* readSSE<T>(call: Promise<{ status: number; data: T }>): AsyncGenerator<T> {
-  const { status, data: body } = await call;
-  if (!(body instanceof ReadableStream)) throw new Error("readSSE needs a call with sseRequest");
+export async function* readSSE<T>(call: Promise<Response & { data: T }>): AsyncGenerator<T> {
+  const { status, body } = await call;
+  if (!body) throw new StreamInterruptedError();
   let event = "";
   let data: string[] = [];
   for await (const line of readLines(body)) {

@@ -1,5 +1,6 @@
 import { cn } from "@sphere/ui/utils";
 import { type KeyboardEvent, useState } from "react";
+import { messages } from "./locale";
 import { niceTicks } from "./ticks";
 
 export interface Series {
@@ -131,7 +132,7 @@ export function BarChart(props: {
             >
               <div className="text-sidebar-muted">{shown.label}</div>
               {shown.unknown ? (
-                "No data"
+                messages().noData
               ) : (
                 <>
                   {!grouped && <div className="font-semibold text-lg">{total(shown)}</div>}

@@ -7,6 +7,7 @@ import { CalendarDays } from "lucide-react";
 import { type ComponentProps, useState } from "react";
 import { fromDay, toDay } from "./date-range";
 import { formatDate, formatTime } from "./format";
+import { calendarLocale, messages } from "./locale";
 
 const YEARS_AHEAD = 10;
 
@@ -42,6 +43,7 @@ export function DatePicker({
   onChange: (value: number | null) => void;
   time?: boolean;
 }) {
+  const t = messages();
   const [open, setOpen] = useState(false);
   const selected = value ? new Date(value * 1000) : undefined;
   const clock = selected ? selected.toTimeString().slice(0, 5) : "00:00";
@@ -56,10 +58,11 @@ export function DatePicker({
   return (
     <Popover open={open} onOpenChange={setOpen} modal>
       <Trigger className={cn("w-full", !value && "text-muted-foreground", className)} {...button}>
-        {value ? (time ? formatTime : formatDate)(value) : "Pick a date"}
+        {value ? (time ? formatTime : formatDate)(value) : t.pickDate}
       </Trigger>
       <PopoverContent align="start" className="w-auto p-0">
         <Calendar
+          locale={calendarLocale()}
           mode="single"
           captionLayout="dropdown"
           endMonth={new Date(new Date().getFullYear() + YEARS_AHEAD, 11)}
@@ -75,7 +78,7 @@ export function DatePicker({
           {time && (
             <Input
               type="time"
-              aria-label="Time"
+              aria-label={t.time}
               className="w-28"
               value={clock}
               disabled={!selected}
@@ -93,7 +96,7 @@ export function DatePicker({
               setOpen(false);
             }}
           >
-            Clear
+            {t.clear}
           </Button>
         </div>
       </PopoverContent>
@@ -101,11 +104,8 @@ export function DatePicker({
   );
 }
 
-const presets = [
-  { label: "Today", days: 1 },
-  { label: "Last 7 days", days: 7 },
-  { label: "Last 30 days", days: 30 },
-];
+/** The ranges to choose with one click. They end today. */
+const PRESET_DAYS = [1, 7, 30];
 
 /** Picks the days from one to another. The value is "2026-01-01~2026-01-31", see parseDateRange. */
 export function DateRangePicker(props: {
@@ -114,6 +114,7 @@ export function DateRangePicker(props: {
   onChange: (value: string) => void;
 }) {
   const { label, value, onChange } = props;
+  const t = messages();
   const [open, setOpen] = useState(false);
   // The first of two clicks is kept here, so that a list does not load for half a range.
   const [first, setFirst] = useState<Date>();
@@ -135,31 +136,32 @@ export function DateRangePicker(props: {
       modal
     >
       <Trigger
-        aria-label={from ? `${label}: ${show(from)} to ${show(to)}` : label}
+        aria-label={from ? t.dateRange(label, show(from), show(to)) : label}
         className={cn("bg-card hover:bg-card", !from && "text-muted-foreground")}
       >
         {from ? `${show(from)} – ${show(to)}` : label}
       </Trigger>
       <PopoverContent align="start" className="flex w-auto flex-col p-0 sm:flex-row">
         <div className="flex gap-1 border-b p-2 sm:flex-col sm:border-r sm:border-b-0">
-          {presets.map((preset) => (
+          {PRESET_DAYS.map((days) => (
             <Button
-              key={preset.label}
+              key={days}
               type="button"
               variant="ghost"
               size="sm"
               className="justify-start"
               onClick={() => {
                 const start = new Date();
-                start.setDate(start.getDate() - preset.days + 1);
+                start.setDate(start.getDate() - days + 1);
                 save(start, new Date());
               }}
             >
-              {preset.label}
+              {days === 1 ? t.today : t.lastDays(days)}
             </Button>
           ))}
         </div>
         <Calendar
+          locale={calendarLocale()}
           mode="range"
           defaultMonth={from}
           selected={first ? { from: first } : { from, to }}

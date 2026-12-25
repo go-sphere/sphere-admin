@@ -30,9 +30,9 @@ import { useProduct } from "./useProduct";
 export function NewProductPage() {
   return (
     <>
-      <BackLink to="/examples">Products</BackLink>
+      <BackLink to="/products">Products</BackLink>
       <PageHeader title="New product" />
-      <ProductForm cancelTo="/examples" />
+      <ProductForm cancelTo="/products" />
     </>
   );
 }
@@ -42,12 +42,12 @@ export function EditProductPage() {
   const query = useProduct(id);
   return (
     <>
-      <BackLink to="/examples">Products</BackLink>
+      <BackLink to="/products">Products</BackLink>
       <QueryView query={query} fresh>
         {(product) => (
           <>
             <PageHeader title={`Edit ${product.name}`} />
-            <ProductForm product={product} cancelTo={`/examples/${id}`} />
+            <ProductForm product={product} cancelTo={`/products/${id}`} />
           </>
         )}
       </QueryView>
@@ -111,7 +111,7 @@ function ProductForm({ product, cancelTo }: { product?: Product; cancelTo: strin
     schema,
     onSave: async (values) => {
       const { id } = await saveProduct({ ...values, id: product?.id });
-      await navigate(`/examples/${id}`, { replace: true });
+      await navigate(`/products/${id}`, { replace: true });
       toast.success("Product saved");
       await queryClient.invalidateQueries({ queryKey: ["products"] });
     },

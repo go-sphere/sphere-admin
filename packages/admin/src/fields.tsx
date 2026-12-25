@@ -30,6 +30,7 @@ import { type ComponentProps, type ReactNode, useId, useState } from "react";
 import { Combobox, MultiCombobox, type OptionSource } from "./combobox";
 import { DatePicker } from "./date-picker";
 import { formatJson } from "./json";
+import { messages } from "./locale";
 import type { Option } from "./options";
 import { TagsInput } from "./tags-input";
 
@@ -145,7 +146,7 @@ export function PasswordField({ label, description, wide, ...input }: FieldProps
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             size="icon-xs"
-            aria-label="Show password"
+            aria-label={messages().showPassword}
             aria-pressed={visible}
             onClick={() => setVisible(!visible)}
           >
@@ -240,7 +241,7 @@ export function JsonField({
             disabled={formatted === null || formatted === value}
             onClick={() => formatted !== null && field.handleChange(formatted)}
           >
-            Format JSON
+            {messages().formatJson}
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
@@ -252,7 +253,7 @@ export function JsonField({
 export function SelectField<T extends string | number>(
   props: FieldProps & { options: readonly Option<T>[]; placeholder?: string; disabled?: boolean },
 ) {
-  const { options, placeholder = "Select…", disabled, ...frame } = props;
+  const { options, placeholder = messages().select, disabled, ...frame } = props;
   const { field, value, control, ...state } = useField<T | null>(frame);
   const { name, onBlur, ...trigger } = control;
   return (
@@ -483,7 +484,7 @@ export function RowsField<T>(
             variant="ghost"
             size="icon"
             className="mt-6.5"
-            aria-label={`Remove row ${index + 1}`}
+            aria-label={messages().removeRow(index + 1)}
             onClick={() => field.removeValue(index)}
           >
             <Trash2 />

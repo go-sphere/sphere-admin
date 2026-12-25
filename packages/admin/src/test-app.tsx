@@ -35,7 +35,7 @@ export async function renderPage(
   const store = createSessionStore("test-session");
   const screen = await render(
     <QueryClientProvider client={createQueryClient(store)}>
-      <AuthProvider store={store} grants={{}}>
+      <AuthProvider store={store}>
         <TooltipProvider>
           <RouterProvider router={router} />
         </TooltipProvider>

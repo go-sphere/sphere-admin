@@ -1,5 +1,4 @@
 import { Button } from "@sphere/ui/button";
-import { Spinner } from "@sphere/ui/spinner";
 import { cn } from "@sphere/ui/utils";
 import { useMutation } from "@tanstack/react-query";
 import { FileIcon, ImagePlus, ImageUp, Upload, X } from "lucide-react";
@@ -8,7 +7,9 @@ import { toast } from "sonner";
 import { type FieldProps, Frame, useField } from "./fields";
 import { formatBytes } from "./format";
 import { IconButton } from "./icon-button";
+import { messages } from "./locale";
 import { runAll } from "./run-all";
+import { Spinner } from "./spinner";
 import { Thumbnail } from "./thumbnail";
 
 /** Marks the uploads of a form. FormCard does not save while one is running. */
@@ -69,11 +70,11 @@ function useUploads(options: {
       toast.error([...new Set(reasons)].slice(0, 3).join(". "));
     },
     getErrorMessage: ({ code, message }, file) => {
+      const t = messages();
       if (code === ErrorCode.FileTooLarge)
-        return `${file.name} is larger than ${formatBytes(maxSize ?? 0)}`;
-      if (code === ErrorCode.FileInvalidType) return `${file.name} is not a file of the right type`;
-      if (code === ErrorCode.TooManyFiles)
-        return room === 1 ? "Only one more file fits" : `Only ${room} more files fit`;
+        return t.fileTooLarge(file.name, formatBytes(maxSize ?? 0));
+      if (code === ErrorCode.FileInvalidType) return t.fileWrongType(file.name);
+      if (code === ErrorCode.TooManyFiles) return t.tooManyFiles(room);
       return message;
     },
   });
@@ -89,6 +90,7 @@ const dropping = "border-ring bg-accent";
 /** The URL of an uploaded picture, or "". */
 export function ImageField({ upload, maxSize, ...frame }: UploadProps) {
   const { field, value, control, ...state } = useField<string>(frame);
+  const t = messages();
   const { getRootProps, getInputProps, isDragActive, uploading } = useUploads({
     upload,
     maxSize,
@@ -115,11 +117,11 @@ export function ImageField({ upload, maxSize, ...frame }: UploadProps) {
         )}
         <input {...getInputProps({ ...control, ...hiddenInput })} />
         <Button asChild variant="outline" size="sm" className={focusRing}>
-          <label htmlFor={control.id}>{uploading ? "Uploading…" : "Choose image"}</label>
+          <label htmlFor={control.id}>{uploading ? t.uploading : t.chooseImage}</label>
         </Button>
         {value && !uploading && (
           <Button type="button" variant="ghost" size="sm" onClick={() => field.handleChange("")}>
-            Remove
+            {t.remove}
           </Button>
         )}
       </div>
@@ -131,6 +133,7 @@ export function ImageField({ upload, maxSize, ...frame }: UploadProps) {
 export function ImagesField(props: UploadProps & { max?: number }) {
   const { upload, maxSize, max = Number.POSITIVE_INFINITY, ...frame } = props;
   const { field, value, control, ...state } = useField<string[]>(frame);
+  const t = messages();
   const room = max - value.length;
   const { getRootProps, getInputProps, isDragActive, uploading } = useUploads({
     upload,
@@ -153,7 +156,7 @@ export function ImagesField(props: UploadProps & { max?: number }) {
             />
             <IconButton
               icon={X}
-              label={`Remove ${frame.label} ${index + 1}`}
+              label={t.removeNamed(`${frame.label} ${index + 1}`)}
               variant="outline"
               className="-top-2 -right-2 absolute size-6 rounded-full bg-popover dark:bg-popover [&_svg]:size-3.5!"
               onClick={() => field.handleChange(value.filter((other) => other !== url))}
@@ -172,7 +175,7 @@ export function ImagesField(props: UploadProps & { max?: number }) {
               )}
             >
               {uploading ? <Spinner /> : <ImagePlus className="size-5" />}
-              {uploading ? "Uploading…" : "Add"}
+              {uploading ? t.uploading : t.addImage}
             </label>
           </div>
         )}
@@ -191,6 +194,7 @@ export function FilesField(
 ) {
   const { upload, maxSize, max = Number.POSITIVE_INFINITY, accept, ...frame } = props;
   const { field, value, control, ...state } = useField<UploadedFile[]>(frame);
+  const t = messages();
   const room = max - value.length;
   const { getRootProps, getInputProps, isDragActive, uploading } = useUploads({
     upload,
@@ -215,7 +219,7 @@ export function FilesField(
             </a>
             <IconButton
               icon={X}
-              label={`Remove ${name}`}
+              label={t.removeNamed(name)}
               size="icon-sm"
               onClick={() => field.handleChange(value.filter((other) => other.url !== url))}
             />
@@ -233,7 +237,7 @@ export function FilesField(
               )}
             >
               {uploading ? <Spinner /> : <Upload className="size-4" />}
-              {uploading ? "Uploading…" : "Choose files or drop them here"}
+              {uploading ? t.uploading : t.chooseFiles}
             </label>
           </div>
         )}

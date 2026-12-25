@@ -3,20 +3,26 @@
 ## Rules
 
 - Dependencies point one way: `apps` → `packages/admin` → `packages/ui`, `packages/client`. `ui` and
-  `client` do not know each other, and `client` does not know React.
-- `packages` never import code generated from proto files. What belongs to one project goes in `apps`.
+  `client` do not know each other, and `client` does not know React. `packages/api-gen` makes the API client
+  in Node; only `apps/dash/scripts/gen-api.ts` uses it.
+- `packages` never import code generated from proto files. What belongs to one project goes in `apps`. The
+  lint rules in `biome.json` check both.
+- In a project made from this template, leave `packages` unchanged, or newer versions no longer merge
+  cleanly: use an option, a slot or a `locale`, or copy the part into `apps`. See `docs/UPGRADING.md`.
 - Never edit `apps/dash/src/api/generated.ts` or `apps/dash/swagger.json`; run `pnpm gen:api`.
 - `packages/ui/src/*.tsx` are shadcn/ui components with their imports adapted. Add one when a page needs
   it, and keep changes to them small.
 - Versions live in the catalog of `pnpm-workspace.yaml`.
-- Look for a ready-made part before you write one: the tables below list them, and `features/examples`
+- Look for a ready-made part before you write one: the tables below list them, and `apps/playground`
   shows them at work. A part that a second feature needs moves to `packages/admin`.
 - Server state belongs in TanStack Query; the page, filters, sorting and the open tab in the URL; form
   values in `useAdminForm`; the rest in `useState`. There is no state library, no table library, since the
   server sorts and pages, and no library of general hooks, since Query has the loading, polling and retries.
 - The React Compiler memoizes components. Do not add `useMemo`, `useCallback` or `memo` for speed, and
   follow the rules of hooks, or it skips the component.
-- UI text is English and written in the component.
+- An app has one language, and its pages are written in it, here English. What `packages/admin` says comes
+  from `messages()`, with an entry in each file of `src/locales`. Read it when it is shown, not at the top of
+  a module. The parts of `packages/ui` take such words as props.
 
 A change is done when `pnpm check` and `pnpm build` pass. `*.test.ts` files run in Node and test plain
 functions. `*.test.tsx` files run in the installed Chrome and test what a user does; see
@@ -24,27 +30,31 @@ functions. `*.test.tsx` files run in the installed Chrome and test what a user d
 
 ## Add a feature
 
-`apps/dash/src/main.tsx` hands the title, the logo, the session, the permissions and the pages to
-`createAdminApp`, which owns login, guards, routing, messages and the notice about a new build. A feature
-never touches that.
+`apps/dash/src/main.tsx` hands the title, the logo, the session and the pages to `createAdminApp`,
+which owns login, guards, routing, messages and the notice about a new build. A feature never touches that. For a part of the frame that only this project has, `createAdminApp` takes `slots`,
+`publicPages`, `wrapper`, `loginPage` and `locale`; `apps/playground/src/main.tsx` uses them.
 
 | The page | Start with | Look at |
 |---|---|---|
-| A list whose records have one form | `createCrud` | `features/key-values`; `features/examples/customers.tsx` for most options |
-| A list without records to open, or with a page of its own per record: actions, tabs, charts, or fields that differ between new and existing records | `usePagedList` and `DataTable`, by hand | `features/admins`, `features/sessions`; `features/examples` for the parts these do not need |
+| A list whose records have one form | `createCrud` | `features/key-values`; `features/customers` of the playground for most options |
+| A list without records to open, or with a page of its own per record: actions, tabs, charts, or fields that differ between new and existing records | `usePagedList` and `DataTable`, by hand | `features/admins`, `features/sessions`; `features/products` of the playground for the parts these do not need |
 | Numbers and charts | `useQuery`, `StatStrip`, `Panel`, `BarChart` | `features/overview` |
 | A few actions or settings | `Panel`, `ConfirmButton`, `useAdminForm` | `features/system` |
 
-The examples use pretend data and are only in the menu of `pnpm dev`.
+The playground uses pretend data: `pnpm dev:playground`.
 
-1. After a proto change, run `make gen/dts` in the backend project, or `pnpm gen:api <Dash_swagger.json>`.
+1. After a proto change, run `make gen/docs` in the backend project, then `pnpm gen:api` here. The environment
+   variable `SPHERE_SWAGGER`, or the same line in `apps/dash/.env`, names its `Dash_swagger.json`.
 2. Create `apps/dash/src/features/<name>/` with the page, and re-export the entity types it needs from
    `src/api/index.ts`.
 3. Add an entry to `pages` in `apps/dash/src/routes.tsx`. It makes both the route and the menu entry,
    under the heading `group`. Pages below it go in its `children`; `crudPages` fills in both for a
-   `createCrud`. The first entry is the page after login.
-4. For a new permission, extend `apps/dash/src/acl.ts` together with `initDefaultRolesACL` in the
-   backend. Hide single controls with `<Can permission="…">`. The frontend only decides what to show.
+   `createCrud`. The first entry that the user may open is the page after login. `permission: null` is for
+   everyone who is logged in, and `href` instead of `path` makes a link.
+4. For a new permission, extend `Permission` in `apps/dash/src/acl.ts`, and in the backend `Permissions` in
+   `internal/service/dash/service.go` and the roles in `initDefaultRolesACL`. The server sends the
+   permissions of a user with the tokens, so no role is named here. Hide single controls with
+   `<Can permission="…">`. The frontend only decides what to show.
 5. Look at the page as "Look" says, and run `pnpm check` and `pnpm build`.
 
 ## createCrud
@@ -207,28 +217,30 @@ Elsewhere: `FormDialog`, `PageTabs`, `CodeBlock`, `Combobox`, `DatePicker`, `Seg
 | `page` starts at 0; `page_size` defaults to 20, with a maximum of 500 | `usePagedList` converts it |
 | Zero values are left out of responses: `0`, `""`, `false`, empty lists | Give them a default: `admin.nickname || "—"`. `usePagedList` does it for lists |
 | Timestamps are Unix seconds, except `LogEntry.time` with `seconds` and `nanos` | `formatTime` |
-| Proto `bytes` are base64 text, but the generated type says `number[]` | See `features/key-values/value.ts` |
-| A `google.protobuf.Struct` is a plain object, but the generated type says `{ fields }` | See `features/logs/log-buffer.ts` |
+| Proto `bytes` are base64 text, but swag cannot tell them from a list of integers | Add the field to `bytesFields` in `apps/dash/scripts/gen-api.ts`, or its type is `number[]`. Convert it as in `features/key-values/value.ts` |
+| Each proto error enum counts its codes from the same start: 1000 is a wrong password and also a revoked session | Decide by `error.status`, or by `error.code` only right after a call whose enum you know |
 | Updates replace every field except an empty `password` or `roles`, which mean "unchanged" | Send the whole object |
 | Changing an admin's password ends all of that admin's sessions | Log out after changing your own |
-| An SSE stream ends with `done` or `error`; anything else is an interruption | `readSSE` tells them apart; reconnect with a cursor. The call needs `...sseRequest`, or axios waits for its end |
+| An SSE stream ends with `done` or `error`; anything else is an interruption | `readSSE` tells them apart; reconnect with a cursor. The timeout ends with the first message; pass `timeout: 0` when that may take long |
 | The log keeps a limited number of entries and starts empty with each server process | The overview shows the time before the oldest one as unknown, not as quiet |
 | Upload grants are `url` or `token` (Qiniu) | `uploadFile` supports `url` only |
 
 ## Requests and session
 
-- `apps/dash/src/api/index.ts` connects the generated client to axios with `createHttp`. Anything that applies
-  to every call goes into its `interceptors`: a header in `onRequest`, a log in `onResponse`, an error code
-  that means the same everywhere in `onError`. They run in order on the way out and in reverse on the way
+- `apps/dash/src/api/index.ts` connects the generated client to `fetch` with `createHttp`. Anything that
+  applies to every call goes into its `interceptors`: a header in `onRequest`, a log in `onResponse`, an
+  error status that means the same everywhere in `onError`. They run in order on the way out and in reverse on the way
   back, get an `ApiError`, and see a call once even if it is sent again after a refresh.
-- The access token is not an interceptor. `createAuth` wraps the `fetch` below axios, because a refresh has
-  to be shared between requests and tabs.
+- The access token is not an interceptor. `createAuth` wraps the `fetch` below `createHttp`, because a
+  refresh has to be shared between requests and tabs.
 - Calls give up after the `timeout` set there. A slow endpoint gets its own:
   `api.xxx(query, { timeout: 120_000 })`.
+- `permissions` come with the tokens and are kept in the session, so a changed role shows after the next
+  refresh. `can` and `<Can>` only decide what to show; the server checks every request.
 - The store in `localStorage` is the only source of the login state. The HttpOnly `auth_token` cookie
   serves requests that cannot send a header and must not take part in the decision.
 - A refresh token works once and all tabs share it. Every authenticated request must go through `api`,
-  so that `createAuth` can share and lock the refresh. Do not call `fetch` or `axios` for the API directly.
+  so that `createAuth` can share and lock the refresh. Do not call `fetch` for the API directly.
 - Only a refused refresh (401 or 403) ends the session. An outage or a rate limit does not.
 - Only the server can delete the cookie, so logout waits for its response before it clears the store.
 - `/login` never redirects a logged-in user away; together with `RequireAuth` that could loop.

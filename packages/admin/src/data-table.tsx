@@ -30,10 +30,11 @@ import {
 import { type ReactNode, useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import { type AutoRefresh, REFRESH_INTERVALS } from "./auto-refresh";
+import { errorMessage } from "./error-message";
 import { FilterBar, type Filters } from "./filters";
 import { IconButton } from "./icon-button";
+import { messages } from "./locale";
 import { PAGE_SIZE, PAGE_SIZES, type Pagination } from "./pagination";
-import { errorMessage } from "./query";
 import type { Sort } from "./sort";
 import { EmptyState } from "./status";
 
@@ -84,6 +85,7 @@ export interface DataTableProps<T> {
 export function DataTable<T>(props: DataTableProps<T>) {
   const { query, rowKey, pagination, empty, filters, toolbar, sort, bulkActions } = props;
   const { selectable = () => true } = props;
+  const t = messages();
   const { data, error } = query;
   const { columns, menu } = useColumns(props.columns);
   const [checked, setChecked] = useState<ReadonlySet<RowKey>>(new Set());
@@ -104,13 +106,9 @@ export function DataTable<T>(props: DataTableProps<T>) {
   function table() {
     if (!data && error) {
       return (
-        <EmptyState
-          icon={TriangleAlert}
-          title="The list could not be loaded"
-          description={errorMessage(error)}
-        >
+        <EmptyState icon={TriangleAlert} title={t.listFailed} description={errorMessage(error)}>
           <Button variant="outline" onClick={() => query.refetch()}>
-            Try again
+            {t.tryAgain}
           </Button>
         </EmptyState>
       );
@@ -118,9 +116,9 @@ export function DataTable<T>(props: DataTableProps<T>) {
     if (data?.total === 0) {
       if (!filters?.active) return empty;
       return (
-        <EmptyState icon={SearchX} title="Nothing matches these filters">
+        <EmptyState icon={SearchX} title={t.noMatches}>
           <Button variant="outline" onClick={filters.reset}>
-            Reset filters
+            {t.resetFilters}
           </Button>
         </EmptyState>
       );
@@ -133,7 +131,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
               {bulkActions && (
                 <TableHead scope="col" className="w-0 pl-5">
                   <Checkbox
-                    aria-label="Select all rows on this page"
+                    aria-label={t.selectAll}
                     disabled={candidates.length === 0}
                     checked={
                       selected.length > 0 &&
@@ -158,7 +156,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                     {bulkActions && (
                       <TableCell className="w-0 pl-5">
                         <Checkbox
-                          aria-label="Select this row"
+                          aria-label={t.selectRow}
                           disabled={!selectable(row)}
                           checked={selected.includes(row)}
                           onCheckedChange={(on) => check([row], on === true)}
@@ -211,12 +209,12 @@ export function DataTable<T>(props: DataTableProps<T>) {
       <div className="overflow-hidden rounded-xl border bg-card shadow-xs">{table()}</div>
       {selected.length > 0 && (
         <section
-          aria-label="Actions for the selected rows"
+          aria-label={t.selectedActions}
           className="sticky bottom-4 z-10 mx-auto mt-4 flex w-fit max-w-full flex-wrap items-center gap-2 rounded-xl border bg-popover py-2 pr-2 pl-4 shadow-lg"
         >
-          <span className="mr-2 text-sm tabular-nums">{selected.length} selected</span>
+          <span className="mr-2 text-sm tabular-nums">{t.selected(selected.length)}</span>
           {bulkActions?.(selected)}
-          <IconButton label="Clear selection" icon={X} onClick={() => setChecked(new Set())} />
+          <IconButton label={t.clearSelection} icon={X} onClick={() => setChecked(new Set())} />
         </section>
       )}
     </>
@@ -281,7 +279,7 @@ function useColumns<T>(all: readonly Column<T>[]) {
       <DropdownMenuTrigger asChild>
         <Button variant="outline" className="bg-card">
           <Columns3 />
-          Columns
+          {messages().columns}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -310,6 +308,7 @@ function Pager(props: {
 }) {
   const { pagination, total, query, autoRefresh } = props;
   const { page, pageSize, setPage, setPageSize } = pagination;
+  const t = messages();
   const last = Math.max(0, Math.ceil(total / pageSize) - 1);
   // Deleting the last row of the last page leaves the URL past the end.
   useEffect(() => {
@@ -319,14 +318,12 @@ function Pager(props: {
   return (
     <div className="flex h-12 items-center gap-1 border-t px-5 text-muted-foreground text-sm tabular-nums">
       <span>
-        {last === 0
-          ? `${total} total`
-          : `${first + 1}–${Math.min(first + pageSize, total)} of ${total}`}
+        {last === 0 ? t.total(total) : t.range(first + 1, Math.min(first + pageSize, total), total)}
       </span>
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label="Refresh"
+        aria-label={t.refresh}
         disabled={query.isFetching}
         onClick={() => query.refetch()}
       >
@@ -336,18 +333,18 @@ function Pager(props: {
       {query.isError && (
         <span role="status" className="ml-1 flex items-center gap-1.5 text-warning">
           <TriangleAlert className="size-4" />
-          Could not refresh
+          {t.refreshFailed}
         </span>
       )}
       {total > PAGE_SIZE && (
         <Select value={String(pageSize)} onValueChange={(size) => setPageSize(Number(size))}>
-          <SelectTrigger size="sm" aria-label="Rows per page" className="ml-auto max-sm:hidden">
+          <SelectTrigger size="sm" aria-label={t.rowsPerPage} className="ml-auto max-sm:hidden">
             <SelectValue />
           </SelectTrigger>
           <SelectContent position="popper">
             {PAGE_SIZES.map((size) => (
               <SelectItem key={size} value={String(size)}>
-                {size} / page
+                {t.perPage(size)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -358,7 +355,7 @@ function Pager(props: {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Previous page"
+            aria-label={t.previousPage}
             disabled={page <= 0}
             onClick={() => setPage(page - 1)}
           >
@@ -370,7 +367,7 @@ function Pager(props: {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Next page"
+            aria-label={t.nextPage}
             disabled={page >= last}
             onClick={() => setPage(page + 1)}
           >
@@ -382,9 +379,11 @@ function Pager(props: {
   );
 }
 
-const seconds = (every: number) => (every < 60 ? `${every} s` : `${every / 60} min`);
+const duration = (every: number) =>
+  every < 60 ? messages().seconds(every) : messages().minutes(every / 60);
 
 function RefreshMenu({ every, setEvery }: AutoRefresh) {
+  const t = messages();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -392,24 +391,24 @@ function RefreshMenu({ every, setEvery }: AutoRefresh) {
           variant="ghost"
           size="sm"
           className="-ml-1 gap-1 px-1.5!"
-          aria-label={every ? `Refreshes every ${seconds(every)}` : "Refresh automatically"}
+          aria-label={every ? t.autoRefreshOn(duration(every)) : t.autoRefresh}
         >
-          {every > 0 && seconds(every)}
+          {every > 0 && duration(every)}
           <ChevronDown />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         <DropdownMenuLabel className="text-muted-foreground text-xs">
-          Refresh automatically
+          {t.autoRefresh}
         </DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={String(every)}
           onValueChange={(choice) => setEvery(Number(choice))}
         >
-          <DropdownMenuRadioItem value="0">Off</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="0">{t.autoRefreshOff}</DropdownMenuRadioItem>
           {REFRESH_INTERVALS.map((interval) => (
             <DropdownMenuRadioItem key={interval} value={String(interval)}>
-              Every {seconds(interval)}
+              {t.autoRefreshEvery(duration(interval))}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

@@ -1,43 +1,6 @@
 import { type AdminPage, crudPages } from "@sphere/admin";
-import {
-  Blocks,
-  Building2,
-  Database,
-  KeyRound,
-  LayoutDashboard,
-  ScrollText,
-  Settings,
-  Users,
-} from "lucide-react";
+import { Database, KeyRound, LayoutDashboard, ScrollText, Settings, Users } from "lucide-react";
 import type { Permission } from "./acl";
-
-/** Show the building blocks at work, with pretend data. Copy from here; a production build leaves them out. */
-const examples: AdminPage<Permission>[] = import.meta.env.DEV
-  ? [
-      {
-        path: "/examples",
-        title: "Examples",
-        group: "Development",
-        icon: Blocks,
-        permission: "admin",
-        load: async () => (await import("./features/examples/ProductsPage")).ProductsPage,
-        children: {
-          new: async () => (await import("./features/examples/ProductFormPage")).NewProductPage,
-          ":id": async () => (await import("./features/examples/ProductPage")).ProductPage,
-          ":id/edit": async () =>
-            (await import("./features/examples/ProductFormPage")).EditProductPage,
-        },
-      },
-      {
-        path: "/example-crud",
-        title: "Quick CRUD",
-        group: "Development",
-        icon: Building2,
-        permission: "admin",
-        ...crudPages(async () => (await import("./features/examples/customers")).customers),
-      },
-    ]
-  : [];
 
 /** Every page of the dashboard. A line here adds both the route and the menu entry; the first is home. */
 export const pages: AdminPage<Permission>[] = [
@@ -94,5 +57,4 @@ export const pages: AdminPage<Permission>[] = [
     permission: "admin",
     ...crudPages(async () => (await import("./features/key-values/key-values")).keyValues),
   },
-  ...examples,
 ];

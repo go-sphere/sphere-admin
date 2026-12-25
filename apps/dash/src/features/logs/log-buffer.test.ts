@@ -34,7 +34,7 @@ it("remembers that entries were lost", () => {
 
 it("reads the time and the attributes", () => {
   const [entry] = append(emptyBuffer, {
-    entries: [{ seq: 1, time: { seconds: 1, nanos: 5e8 }, attrs: { module: "dash" } as never }],
+    entries: [{ seq: 1, time: { seconds: 1, nanos: 5e8 }, attrs: { module: "dash" } }],
   }).entries;
   expect(entry?.time.getTime()).toBe(1500);
   expect(entry?.attrs).toEqual({ module: "dash" });

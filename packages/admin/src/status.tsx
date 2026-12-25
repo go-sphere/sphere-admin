@@ -2,6 +2,8 @@ import { Button } from "@sphere/ui/button";
 import { Compass, Lock, type LucideIcon, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { useRouteError } from "react-router";
+import { errorMessage } from "./error-message";
+import { messages } from "./locale";
 
 /** Says why there is nothing to see here, and offers what to do about it as children. */
 export function EmptyState(props: {
@@ -24,31 +26,26 @@ export function EmptyState(props: {
 }
 
 export function Forbidden() {
-  return (
-    <EmptyState
-      icon={Lock}
-      title="No access"
-      description="Your account does not have permission to open this page. Ask an administrator for a role."
-    />
-  );
+  const t = messages();
+  return <EmptyState icon={Lock} title={t.noAccess} description={t.noAccessHint} />;
 }
 
 export function NotFound() {
-  return (
-    <EmptyState icon={Compass} title="Not found" description="There is no page at this address." />
-  );
+  const t = messages();
+  return <EmptyState icon={Compass} title={t.notFound} description={t.notFoundHint} />;
 }
 
 /** For a route's errorElement. A new deployment also ends up here: the old page's chunks are gone. */
 export function RouteError() {
+  const t = messages();
   const error = useRouteError();
   return (
     <EmptyState
       icon={TriangleAlert}
-      title="Something went wrong"
-      description={error instanceof Error ? error.message : "The page could not be shown."}
+      title={t.crashed}
+      description={error instanceof Error ? errorMessage(error) : t.crashedHint}
     >
-      <Button onClick={() => window.location.reload()}>Reload</Button>
+      <Button onClick={() => window.location.reload()}>{t.reload}</Button>
     </EmptyState>
   );
 }

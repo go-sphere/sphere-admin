@@ -1,5 +1,11 @@
-export { type AdminAppOptions, type AdminPage, createAdminApp, type LoadPage } from "./app";
-export { AppShell, type NavItem, PageHeader } from "./app-shell";
+export {
+  type AdminAppOptions,
+  type AdminLink,
+  type AdminPage,
+  createAdminApp,
+  type LoadPage,
+} from "./app";
+export { AppShell, type NavItem, PageHeader, type ShellSlots } from "./app-shell";
 export { AuthProvider, Can, RequireAuth, RequirePermission, type User, useAuth } from "./auth";
 export { type Bar, BarChart, Legend, type Series } from "./bar-chart";
 export { CodeBlock } from "./code-block";
@@ -21,6 +27,7 @@ export { type Column, DataTable, type DataTableProps, type Page } from "./data-t
 export { DatePicker, DateRangePicker } from "./date-picker";
 export { type DateRange, parseDateRange } from "./date-range";
 export { BackLink, Facts, QueryView, RowLink } from "./detail";
+export { errorMessage } from "./error-message";
 export {
   CheckboxesField,
   ComboboxField,
@@ -48,6 +55,9 @@ export { FieldGrid, FormCard, FormDialog, FormSection } from "./form";
 export { formatBytes, formatDate, formatRelative, formatTime } from "./format";
 export { Hint, IconButton } from "./icon-button";
 export { formatJson, jsonProblem } from "./json";
+export { type Locale, localeTag } from "./locale";
+export { en, type Messages } from "./locales/en";
+export { zhCN } from "./locales/zh-CN";
 export type { Option } from "./options";
 export { PageTabs } from "./page-tabs";
 export {
@@ -59,7 +69,7 @@ export {
   usePagination,
 } from "./pagination";
 export { Panel, type Stat, StatStrip } from "./panel";
-export { createQueryClient, errorMessage } from "./query";
+export { createQueryClient } from "./query";
 export { type RowAction, RowActions } from "./row-actions";
 export { runAll } from "./run-all";
 export { SaveSwitch } from "./save-switch";

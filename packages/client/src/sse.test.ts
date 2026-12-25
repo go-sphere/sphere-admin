@@ -1,6 +1,10 @@
 import { expect, it } from "vitest";
 import { readSSE, StreamInterruptedError } from "./sse";
 
+/** A response as the generated client returns it. */
+const answer = (body: ReadableStream<Uint8Array>) =>
+  Object.assign(new Response(body), { data: undefined as unknown });
+
 function respond(...chunks: (string | Uint8Array)[]) {
   const encoder = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({
@@ -11,7 +15,7 @@ function respond(...chunks: (string | Uint8Array)[]) {
       controller.close();
     },
   });
-  return { status: 200, data: body };
+  return answer(body);
 }
 
 async function collect(response: ReturnType<typeof respond>) {
@@ -63,12 +67,12 @@ it("reports a stream without a terminator as interrupted", async () => {
 
 it("closes the connection when the reader stops early", async () => {
   let closed = false;
-  const data = new ReadableStream<Uint8Array>({
+  const body = new ReadableStream<Uint8Array>({
     start: (controller) => controller.enqueue(new TextEncoder().encode('data: {"n":1}\n\n')),
     cancel: () => {
       closed = true;
     },
   });
-  for await (const _ of readSSE(Promise.resolve({ status: 200, data }))) break;
+  for await (const _ of readSSE(Promise.resolve(answer(body)))) break;
   expect(closed).toBe(true);
 });

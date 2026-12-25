@@ -1,5 +1,5 @@
 import { errorMessage } from "@sphere/admin";
-import { ApiError, readSSE, sseRequest, unwrap } from "@sphere/client";
+import { ApiError, readSSE, unwrap } from "@sphere/client";
 import { useEffect, useState } from "react";
 import { api } from "../../api";
 import { append, emptyBuffer, prepend } from "./log-buffer";
@@ -30,7 +30,7 @@ export function useLogTail(minLevel: string, backfill = 200) {
       while (!signal.aborted) {
         try {
           const query = { ...cursor, tail_limit: backfill, min_level: minLevel };
-          for await (const frame of readSSE(api.logsTailList(query, { ...sseRequest, signal }))) {
+          for await (const frame of readSSE(api.logsTailList(query, { signal }))) {
             if (signal.aborted) return;
             cursor = {
               stream_id: frame.stream_id,

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { messages } from "./locale";
 
 const CHECK_EVERY_MS = 5 * 60_000;
 
@@ -35,13 +36,14 @@ export function useUpdateNotice() {
   });
   useEffect(() => {
     if (!update) return;
-    toast("A new version is available", {
+    const t = messages();
+    toast(t.updateTitle, {
       id: "sphere-update",
-      description: "Save your work first.",
+      description: t.updateHint,
       duration: Number.POSITIVE_INFINITY,
       position: "bottom-right",
-      cancel: { label: "Later", onClick: () => {} },
-      action: { label: "Reload", onClick: () => window.location.reload() },
+      cancel: { label: t.later, onClick: () => {} },
+      action: { label: t.reload, onClick: () => window.location.reload() },
     });
   }, [update]);
 }

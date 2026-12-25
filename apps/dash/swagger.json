@@ -1,2528 +1,2541 @@
 {
-    "consumes": [
-        "application/json"
-    ],
-    "produces": [
-        "application/json"
-    ],
-    "swagger": "2.0",
-    "info": {
-        "description": "sphere dash docs",
-        "title": "sphere",
-        "contact": {},
-        "version": "1.0.0"
-    },
-    "host": "localhost:8800",
-    "paths": {
-        "/api/admin-session/delete/{id}": {
-            "delete": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.AdminSessionService"
-                ],
-                "summary": "DeleteAdminSession",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "id",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_DeleteAdminSessionResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/admin-session/list": {
-            "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.AdminSessionService"
-                ],
-                "summary": "ListAdminSessions",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "page",
-                        "name": "page",
-                        "in": "query"
-                    },
-                    {
-                        "type": "integer",
-                        "description": "page_size",
-                        "name": "page_size",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_ListAdminSessionsResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/admin/create": {
-            "post": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.AdminService"
-                ],
-                "summary": "CreateAdmin",
-                "parameters": [
-                    {
-                        "description": "request body",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/api_dash_v1.CreateAdminRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_CreateAdminResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/admin/delete/{id}": {
-            "delete": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.AdminService"
-                ],
-                "summary": "DeleteAdmin",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "id",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_DeleteAdminResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/admin/detail/{id}": {
-            "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.AdminService"
-                ],
-                "summary": "GetAdmin",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "id",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_GetAdminResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/admin/list": {
-            "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.AdminService"
-                ],
-                "summary": "ListAdmins",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "page",
-                        "name": "page",
-                        "in": "query"
-                    },
-                    {
-                        "type": "integer",
-                        "description": "page_size",
-                        "name": "page_size",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_ListAdminsResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/admin/role/list": {
-            "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.AdminService"
-                ],
-                "summary": "ListAdminRoles",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_ListAdminRolesResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/admin/update": {
-            "post": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.AdminService"
-                ],
-                "summary": "UpdateAdmin",
-                "parameters": [
-                    {
-                        "description": "request body",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/api_dash_v1.UpdateAdminRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_UpdateAdminResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/auth/login": {
-            "post": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.AuthService"
-                ],
-                "summary": "LoginWithPassword",
-                "parameters": [
-                    {
-                        "description": "request body",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/api_dash_v1.LoginWithPasswordRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_LoginWithPasswordResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/auth/logout": {
-            "post": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "description": "Logout deletes the auth cookie and revokes the refresh session it names.,, The cookie is HttpOnly, so this endpoint is the only way a browser can drop, that credential: scripts cannot read, overwrite, or delete it. A logout that, only clears client state leaves the token valid until it expires., Idempotent: an unparsable token or a session row that is already gone counts, as logged out and still clears the cookie. The access token itself is a JWT, and stays valid until it expires — deleting the cookie is what makes the, logout real, so send this request and let it finish before navigating away, (a navigation aborts in-flight requests and the Set-Cookie is then lost).",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.AuthService"
-                ],
-                "summary": "Logout",
-                "parameters": [
-                    {
-                        "description": "request body",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/api_dash_v1.LogoutRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_LogoutResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/auth/refresh": {
-            "post": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.AuthService"
-                ],
-                "summary": "RefreshToken",
-                "parameters": [
-                    {
-                        "description": "request body",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/api_dash_v1.RefreshTokenRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_RefreshTokenResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/cache/reset": {
-            "post": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.SystemService"
-                ],
-                "summary": "ResetCache",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_ResetCacheResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/key-value-store/create": {
-            "post": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.KeyValueStoreService"
-                ],
-                "summary": "CreateKeyValueStore",
-                "parameters": [
-                    {
-                        "description": "request body",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/api_dash_v1.CreateKeyValueStoreRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_CreateKeyValueStoreResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/key-value-store/delete/{id}": {
-            "delete": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.KeyValueStoreService"
-                ],
-                "summary": "DeleteKeyValueStore",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "id",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_DeleteKeyValueStoreResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/key-value-store/detail/{id}": {
-            "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.KeyValueStoreService"
-                ],
-                "summary": "GetKeyValueStore",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "id",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_GetKeyValueStoreResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/key-value-store/list": {
-            "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.KeyValueStoreService"
-                ],
-                "summary": "ListKeyValueStores",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "page",
-                        "name": "page",
-                        "in": "query"
-                    },
-                    {
-                        "type": "integer",
-                        "description": "page_size",
-                        "name": "page_size",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_ListKeyValueStoresResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/key-value-store/update": {
-            "post": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.KeyValueStoreService"
-                ],
-                "summary": "UpdateKeyValueStore",
-                "parameters": [
-                    {
-                        "description": "request body",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/api_dash_v1.UpdateKeyValueStoreRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_UpdateKeyValueStoreResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/logs/history": {
-            "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "description": "History pages backwards through entries still retained in memory.",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.LogService"
-                ],
-                "summary": "History",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "before_seq",
-                        "name": "before_seq",
-                        "in": "query"
-                    },
-                    {
-                        "type": "integer",
-                        "description": "limit",
-                        "name": "limit",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "min_level",
-                        "name": "min_level",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_HistoryResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/logs/tail": {
-            "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "description": "Tail streams a recent backfill followed by live log entries over SSE., Reconnect with the last stream_id and last_seq received.",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "text/event-stream"
-                ],
-                "tags": [
-                    "dash.v1",
-                    "dash.v1.LogService"
-                ],
-                "summary": "Tail",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "stream_id",
-                        "name": "stream_id",
-                        "in": "query"
-                    },
-                    {
-                        "type": "integer",
-                        "description": "from_seq",
-                        "name": "from_seq",
-                        "in": "query"
-                    },
-                    {
-                        "type": "integer",
-                        "description": "tail_limit",
-                        "name": "tail_limit",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "min_level",
-                        "name": "min_level",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "server-sent events stream of this message; terminated by a done or error event",
-                        "schema": {
-                            "$ref": "#/definitions/api_dash_v1.TailResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/test/body_path_test": {
-            "post": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "description": "test comment line1, test comment line2, test comment line3",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "shared.v1",
-                    "shared.v1.TestService"
-                ],
-                "summary": "BodyPathTest",
-                "parameters": [
-                    {
-                        "description": "request body",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/api_shared_v1.BodyPathTestRequest_Request"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-array_api_shared_v1_BodyPathTestResponse_Response"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/test/{path_test1}/second/{path_test2}": {
-            "post": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "shared.v1",
-                    "shared.v1.TestService"
-                ],
-                "summary": "RunTest",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "path_test1",
-                        "name": "path_test1",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "type": "integer",
-                        "description": "path_test2",
-                        "name": "path_test2",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "query_test1",
-                        "name": "query_test1",
-                        "in": "query",
-                        "required": true
-                    },
-                    {
-                        "type": "integer",
-                        "description": "query_test2",
-                        "name": "query_test2",
-                        "in": "query"
-                    },
-                    {
-                        "type": "array",
-                        "items": {
-                            "type": "integer"
-                        },
-                        "collectionFormat": "csv",
-                        "description": "enum_test1",
-                        "name": "enum_test1",
-                        "in": "query"
-                    },
-                    {
-                        "description": "request body",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/api_shared_v1.RunTestRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_shared_v1_RunTestResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/upload/token": {
-            "post": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "shared.v1",
-                    "shared.v1.StorageService"
-                ],
-                "summary": "UploadToken",
-                "parameters": [
-                    {
-                        "description": "request body",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/api_shared_v1.UploadTokenRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.DataResponse-api_shared_v1_UploadTokenResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    },
-                    "default": {
-                        "description": "",
-                        "schema": {
-                            "$ref": "#/definitions/httpz.ErrorResponse"
-                        }
-                    }
-                }
-            }
+  "consumes": [
+    "application/json"
+  ],
+  "definitions": {
+    "api_dash_v1.CreateAdminRequest": {
+      "properties": {
+        "admin": {
+          "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.Admin"
         }
+      },
+      "type": "object"
     },
-    "definitions": {
-        "api_dash_v1.CreateAdminRequest": {
-            "type": "object",
-            "properties": {
-                "admin": {
-                    "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.Admin"
-                }
-            }
-        },
-        "api_dash_v1.CreateAdminResponse": {
-            "type": "object",
-            "properties": {
-                "admin": {
-                    "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.Admin"
-                }
-            }
-        },
-        "api_dash_v1.CreateKeyValueStoreRequest": {
-            "type": "object",
-            "properties": {
-                "key_value_store": {
-                    "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.KeyValueStore"
-                }
-            }
-        },
-        "api_dash_v1.CreateKeyValueStoreResponse": {
-            "type": "object",
-            "properties": {
-                "key_value_store": {
-                    "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.KeyValueStore"
-                }
-            }
-        },
-        "api_dash_v1.DeleteAdminResponse": {
-            "type": "object"
-        },
-        "api_dash_v1.DeleteAdminSessionResponse": {
-            "type": "object"
-        },
-        "api_dash_v1.DeleteKeyValueStoreResponse": {
-            "type": "object"
-        },
-        "api_dash_v1.GetAdminResponse": {
-            "type": "object",
-            "properties": {
-                "admin": {
-                    "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.Admin"
-                }
-            }
-        },
-        "api_dash_v1.GetKeyValueStoreResponse": {
-            "type": "object",
-            "properties": {
-                "key_value_store": {
-                    "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.KeyValueStore"
-                }
-            }
-        },
-        "api_dash_v1.HistoryResponse": {
-            "type": "object",
-            "properties": {
-                "entries": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/api_dash_v1.LogEntry"
-                    }
-                },
-                "latest_seq": {
-                    "type": "integer"
-                },
-                "more": {
-                    "type": "boolean"
-                },
-                "stream_id": {
-                    "type": "string"
-                }
-            }
-        },
-        "api_dash_v1.ListAdminRolesResponse": {
-            "type": "object",
-            "properties": {
-                "roles": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                }
-            }
-        },
-        "api_dash_v1.ListAdminSessionsResponse": {
-            "type": "object",
-            "properties": {
-                "admin_sessions": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.AdminSession"
-                    }
-                },
-                "total_page": {
-                    "type": "integer"
-                },
-                "total_size": {
-                    "type": "integer"
-                }
-            }
-        },
-        "api_dash_v1.ListAdminsResponse": {
-            "type": "object",
-            "properties": {
-                "admins": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.Admin"
-                    }
-                },
-                "total_page": {
-                    "type": "integer"
-                },
-                "total_size": {
-                    "type": "integer"
-                }
-            }
-        },
-        "api_dash_v1.ListKeyValueStoresResponse": {
-            "type": "object",
-            "properties": {
-                "key_value_stores": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.KeyValueStore"
-                    }
-                },
-                "total_page": {
-                    "type": "integer"
-                },
-                "total_size": {
-                    "type": "integer"
-                }
-            }
-        },
-        "api_dash_v1.LogEntry": {
-            "type": "object",
-            "properties": {
-                "attrs": {
-                    "$ref": "#/definitions/structpb.Struct"
-                },
-                "level": {
-                    "type": "string"
-                },
-                "message": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "seq": {
-                    "type": "integer"
-                },
-                "time": {
-                    "$ref": "#/definitions/timestamppb.Timestamp"
-                }
-            }
-        },
-        "api_dash_v1.LoginWithPasswordRequest": {
-            "type": "object",
-            "properties": {
-                "password": {
-                    "type": "string"
-                },
-                "username": {
-                    "type": "string"
-                }
-            }
-        },
-        "api_dash_v1.LoginWithPasswordResponse": {
-            "type": "object",
-            "properties": {
-                "access_token": {
-                    "type": "string"
-                },
-                "expires_at": {
-                    "type": "integer"
-                },
-                "refresh_token": {
-                    "type": "string"
-                }
-            }
-        },
-        "api_dash_v1.LogoutRequest": {
-            "type": "object",
-            "properties": {
-                "refresh_token": {
-                    "description": "Intentionally NOT required. Clearing the cookie is the point of the call,\nand a client that still holds the cookie but lost its refresh token (page\nreload, wiped local storage) must be able to do exactly that. Marking this\nrequired makes the request fail validation before the handler runs, so the\ncookie survives the logout it was supposed to perform.",
-                    "type": "string"
-                }
-            }
-        },
-        "api_dash_v1.LogoutResponse": {
-            "type": "object"
-        },
-        "api_dash_v1.RefreshTokenRequest": {
-            "type": "object",
-            "properties": {
-                "refresh_token": {
-                    "type": "string"
-                }
-            }
-        },
-        "api_dash_v1.RefreshTokenResponse": {
-            "type": "object",
-            "properties": {
-                "access_token": {
-                    "type": "string"
-                },
-                "expires_at": {
-                    "type": "integer"
-                },
-                "refresh_token": {
-                    "type": "string"
-                }
-            }
-        },
-        "api_dash_v1.ResetCacheResponse": {
-            "type": "object"
-        },
-        "api_dash_v1.TailResponse": {
-            "type": "object",
-            "properties": {
-                "dropped": {
-                    "description": "dropped is the number of live entries dropped since the previous frame.",
-                    "type": "integer"
-                },
-                "entries": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/api_dash_v1.LogEntry"
-                    }
-                },
-                "last_seq": {
-                    "type": "integer"
-                },
-                "reset": {
-                    "description": "reset means stream_id belonged to an earlier process instance.",
-                    "type": "boolean"
-                },
-                "stream_id": {
-                    "type": "string"
-                },
-                "truncated": {
-                    "description": "truncated means the requested sequence has fallen out of the ring.",
-                    "type": "boolean"
-                }
-            }
-        },
-        "api_dash_v1.UpdateAdminRequest": {
-            "type": "object",
-            "properties": {
-                "admin": {
-                    "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.Admin"
-                }
-            }
-        },
-        "api_dash_v1.UpdateAdminResponse": {
-            "type": "object",
-            "properties": {
-                "admin": {
-                    "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.Admin"
-                }
-            }
-        },
-        "api_dash_v1.UpdateKeyValueStoreRequest": {
-            "type": "object",
-            "properties": {
-                "key_value_store": {
-                    "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.KeyValueStore"
-                }
-            }
-        },
-        "api_dash_v1.UpdateKeyValueStoreResponse": {
-            "type": "object",
-            "properties": {
-                "key_value_store": {
-                    "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.KeyValueStore"
-                }
-            }
-        },
-        "api_shared_v1.BodyPathTestRequest_Request": {
-            "type": "object",
-            "properties": {
-                "field_test1": {
-                    "type": "string"
-                },
-                "field_test2": {
-                    "type": "integer"
-                }
-            }
-        },
-        "api_shared_v1.BodyPathTestResponse_Response": {
-            "type": "object",
-            "properties": {
-                "field_test1": {
-                    "type": "string"
-                },
-                "field_test2": {
-                    "type": "integer"
-                }
-            }
-        },
-        "api_shared_v1.RunTestRequest": {
-            "type": "object",
-            "properties": {
-                "field_test1": {
-                    "type": "string"
-                },
-                "field_test2": {
-                    "type": "integer"
-                }
-            }
-        },
-        "api_shared_v1.RunTestResponse": {
-            "type": "object",
-            "properties": {
-                "enum_test1": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/api_shared_v1.TestEnum"
-                    }
-                },
-                "field_test1": {
-                    "type": "string"
-                },
-                "field_test2": {
-                    "type": "integer"
-                },
-                "path_test1": {
-                    "type": "string"
-                },
-                "path_test2": {
-                    "type": "integer"
-                },
-                "query_test1": {
-                    "type": "string"
-                },
-                "query_test2": {
-                    "type": "integer"
-                }
-            }
-        },
-        "api_shared_v1.TestEnum": {
-            "type": "integer",
-            "format": "int32",
-            "enum": [
-                0,
-                1,
-                2
-            ],
-            "x-enum-varnames": [
-                "TestEnum_TEST_ENUM_UNSPECIFIED",
-                "TestEnum_TEST_ENUM_VALUE1",
-                "TestEnum_TEST_ENUM_VALUE2"
-            ]
-        },
-        "api_shared_v1.UploadAuthorization": {
-            "type": "object",
-            "properties": {
-                "headers": {
-                    "type": "object",
-                    "additionalProperties": {
-                        "type": "string"
-                    }
-                },
-                "method": {
-                    "type": "string"
-                },
-                "type": {
-                    "type": "string"
-                },
-                "value": {
-                    "type": "string"
-                }
-            }
-        },
-        "api_shared_v1.UploadFileInfo": {
-            "type": "object",
-            "properties": {
-                "key": {
-                    "type": "string"
-                },
-                "url": {
-                    "type": "string"
-                }
-            }
-        },
-        "api_shared_v1.UploadTokenRequest": {
-            "type": "object",
-            "properties": {
-                "filename": {
-                    "type": "string"
-                }
-            }
-        },
-        "api_shared_v1.UploadTokenResponse": {
-            "type": "object",
-            "properties": {
-                "authorization": {
-                    "$ref": "#/definitions/api_shared_v1.UploadAuthorization"
-                },
-                "file": {
-                    "$ref": "#/definitions/api_shared_v1.UploadFileInfo"
-                }
-            }
-        },
-        "github_com_go-sphere_sphere-layout_api_entpb.Admin": {
-            "type": "object",
-            "properties": {
-                "avatar": {
-                    "description": "头像",
-                    "type": "string"
-                },
-                "created_at": {
-                    "description": "创建时间",
-                    "type": "integer"
-                },
-                "id": {
-                    "description": "用户ID",
-                    "type": "integer"
-                },
-                "nickname": {
-                    "description": "昵称",
-                    "type": "string"
-                },
-                "password": {
-                    "description": "密码",
-                    "type": "string"
-                },
-                "roles": {
-                    "description": "权限",
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "updated_at": {
-                    "description": "更新时间",
-                    "type": "integer"
-                },
-                "username": {
-                    "description": "用户名",
-                    "type": "string"
-                }
-            }
-        },
-        "github_com_go-sphere_sphere-layout_api_entpb.AdminSession": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "description": "创建时间",
-                    "type": "integer"
-                },
-                "device_info": {
-                    "description": "设备信息",
-                    "type": "string"
-                },
-                "expires": {
-                    "description": "过期时间",
-                    "type": "integer"
-                },
-                "id": {
-                    "description": "会话ID",
-                    "type": "integer"
-                },
-                "ip_address": {
-                    "description": "IP地址",
-                    "type": "string"
-                },
-                "is_revoked": {
-                    "description": "是否已撤销",
-                    "type": "boolean"
-                },
-                "session_key": {
-                    "description": "会话ID",
-                    "type": "string"
-                },
-                "uid": {
-                    "description": "用户ID",
-                    "type": "integer"
-                },
-                "updated_at": {
-                    "description": "更新时间",
-                    "type": "integer"
-                }
-            }
-        },
-        "github_com_go-sphere_sphere-layout_api_entpb.KeyValueStore": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "description": "创建时间",
-                    "type": "integer"
-                },
-                "id": {
-                    "description": "ID",
-                    "type": "integer"
-                },
-                "key": {
-                    "description": "键",
-                    "type": "string"
-                },
-                "updated_at": {
-                    "description": "更新时间",
-                    "type": "integer"
-                },
-                "value": {
-                    "description": "值",
-                    "type": "array",
-                    "items": {
-                        "type": "integer"
-                    }
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_CreateAdminResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.CreateAdminResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_CreateKeyValueStoreResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.CreateKeyValueStoreResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_DeleteAdminResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.DeleteAdminResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_DeleteAdminSessionResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.DeleteAdminSessionResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_DeleteKeyValueStoreResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.DeleteKeyValueStoreResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_GetAdminResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.GetAdminResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_GetKeyValueStoreResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.GetKeyValueStoreResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_HistoryResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.HistoryResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_ListAdminRolesResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.ListAdminRolesResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_ListAdminSessionsResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.ListAdminSessionsResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_ListAdminsResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.ListAdminsResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_ListKeyValueStoresResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.ListKeyValueStoresResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_LoginWithPasswordResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.LoginWithPasswordResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_LogoutResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.LogoutResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_RefreshTokenResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.RefreshTokenResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_ResetCacheResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.ResetCacheResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_UpdateAdminResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.UpdateAdminResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_dash_v1_UpdateKeyValueStoreResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_dash_v1.UpdateKeyValueStoreResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_shared_v1_RunTestResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_shared_v1.RunTestResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-api_shared_v1_UploadTokenResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "$ref": "#/definitions/api_shared_v1.UploadTokenResponse"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.DataResponse-array_api_shared_v1_BodyPathTestResponse_Response": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
-                    "type": "integer",
-                    "default": 0
-                },
-                "data": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/api_shared_v1.BodyPathTestResponse_Response"
-                    }
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": true
-                }
-            }
-        },
-        "httpz.ErrorResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "description": "Code is an application-specific error code and is 0 for unclassified\nerrors. HTTP-level semantics are carried by the response status code,\nwhile human-readable details live in Message (and Error in debug mode).",
-                    "type": "integer",
-                    "default": 0
-                },
-                "error": {
-                    "type": "string"
-                },
-                "message": {
-                    "type": "string"
-                },
-                "success": {
-                    "type": "boolean",
-                    "default": false
-                }
-            }
-        },
-        "structpb.Struct": {
-            "type": "object",
-            "properties": {
-                "fields": {
-                    "description": "Unordered map of dynamically typed values.",
-                    "type": "object",
-                    "additionalProperties": {
-                        "$ref": "#/definitions/structpb.Value"
-                    }
-                }
-            }
-        },
-        "structpb.Value": {
-            "type": "object",
-            "properties": {
-                "kind": {
-                    "description": "The kind of value.\n\nTypes that are valid to be assigned to Kind:\n\n\t*Value_NullValue\n\t*Value_NumberValue\n\t*Value_StringValue\n\t*Value_BoolValue\n\t*Value_StructValue\n\t*Value_ListValue"
-                }
-            }
-        },
-        "timestamppb.Timestamp": {
-            "type": "object",
-            "properties": {
-                "nanos": {
-                    "description": "Non-negative fractions of a second at nanosecond resolution. This field is\nthe nanosecond portion of the duration, not an alternative to seconds.\nNegative second values with fractions must still have non-negative nanos\nvalues that count forward in time. Must be between 0 and 999,999,999\ninclusive.",
-                    "type": "integer"
-                },
-                "seconds": {
-                    "description": "Represents seconds of UTC time since Unix epoch 1970-01-01T00:00:00Z. Must\nbe between -62135596800 and 253402300799 inclusive (which corresponds to\n0001-01-01T00:00:00Z to 9999-12-31T23:59:59Z).",
-                    "type": "integer"
-                }
-            }
+    "api_dash_v1.CreateAdminResponse": {
+      "properties": {
+        "admin": {
+          "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.Admin"
         }
+      },
+      "type": "object"
     },
-    "securityDefinitions": {
-        "ApiKeyAuth": {
-            "description": "JWT token",
-            "type": "apiKey",
-            "name": "Authorization",
-            "in": "header"
+    "api_dash_v1.CreateKeyValueStoreRequest": {
+      "properties": {
+        "key_value_store": {
+          "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.KeyValueStore"
         }
+      },
+      "type": "object"
     },
-    "security": [
-        {
-            "ApiKeyAuth ": [
-                ""
-            ]
+    "api_dash_v1.CreateKeyValueStoreResponse": {
+      "properties": {
+        "key_value_store": {
+          "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.KeyValueStore"
         }
-    ]
+      },
+      "type": "object"
+    },
+    "api_dash_v1.DeleteAdminResponse": {
+      "type": "object"
+    },
+    "api_dash_v1.DeleteAdminSessionResponse": {
+      "type": "object"
+    },
+    "api_dash_v1.DeleteKeyValueStoreResponse": {
+      "type": "object"
+    },
+    "api_dash_v1.GetAdminResponse": {
+      "properties": {
+        "admin": {
+          "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.Admin"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.GetKeyValueStoreResponse": {
+      "properties": {
+        "key_value_store": {
+          "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.KeyValueStore"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.HistoryResponse": {
+      "properties": {
+        "entries": {
+          "items": {
+            "$ref": "#/definitions/api_dash_v1.LogEntry"
+          },
+          "type": "array"
+        },
+        "latest_seq": {
+          "type": "integer"
+        },
+        "more": {
+          "type": "boolean"
+        },
+        "stream_id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.ListAdminRolesResponse": {
+      "properties": {
+        "roles": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.ListAdminSessionsResponse": {
+      "properties": {
+        "admin_sessions": {
+          "items": {
+            "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.AdminSession"
+          },
+          "type": "array"
+        },
+        "total_page": {
+          "type": "integer"
+        },
+        "total_size": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.ListAdminsResponse": {
+      "properties": {
+        "admins": {
+          "items": {
+            "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.Admin"
+          },
+          "type": "array"
+        },
+        "total_page": {
+          "type": "integer"
+        },
+        "total_size": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.ListKeyValueStoresResponse": {
+      "properties": {
+        "key_value_stores": {
+          "items": {
+            "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.KeyValueStore"
+          },
+          "type": "array"
+        },
+        "total_page": {
+          "type": "integer"
+        },
+        "total_size": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.LogEntry": {
+      "properties": {
+        "attrs": {
+          "$ref": "#/definitions/structpb.Struct"
+        },
+        "level": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "time": {
+          "$ref": "#/definitions/timestamppb.Timestamp"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.LoginWithPasswordRequest": {
+      "properties": {
+        "password": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.LoginWithPasswordResponse": {
+      "properties": {
+        "access_token": {
+          "type": "string"
+        },
+        "expires_at": {
+          "type": "integer"
+        },
+        "permissions": {
+          "description": "What the roles in access_token allow, for a client that decides what to\nshow. The server checks every request by itself.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "refresh_token": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.LogoutRequest": {
+      "properties": {
+        "refresh_token": {
+          "description": "Intentionally NOT required. Clearing the cookie is the point of the call,\nand a client that still holds the cookie but lost its refresh token (page\nreload, wiped local storage) must be able to do exactly that. Marking this\nrequired makes the request fail validation before the handler runs, so the\ncookie survives the logout it was supposed to perform.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.LogoutResponse": {
+      "type": "object"
+    },
+    "api_dash_v1.RefreshTokenRequest": {
+      "properties": {
+        "refresh_token": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.RefreshTokenResponse": {
+      "properties": {
+        "access_token": {
+          "type": "string"
+        },
+        "expires_at": {
+          "type": "integer"
+        },
+        "permissions": {
+          "description": "The same as in LoginWithPasswordResponse, for the new access_token.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "refresh_token": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.ResetCacheResponse": {
+      "type": "object"
+    },
+    "api_dash_v1.TailResponse": {
+      "properties": {
+        "dropped": {
+          "description": "dropped is the number of live entries dropped since the previous frame.",
+          "type": "integer"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/definitions/api_dash_v1.LogEntry"
+          },
+          "type": "array"
+        },
+        "last_seq": {
+          "type": "integer"
+        },
+        "reset": {
+          "description": "reset means stream_id belonged to an earlier process instance.",
+          "type": "boolean"
+        },
+        "stream_id": {
+          "type": "string"
+        },
+        "truncated": {
+          "description": "truncated means the requested sequence has fallen out of the ring.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.UpdateAdminRequest": {
+      "properties": {
+        "admin": {
+          "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.Admin"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.UpdateAdminResponse": {
+      "properties": {
+        "admin": {
+          "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.Admin"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.UpdateKeyValueStoreRequest": {
+      "properties": {
+        "key_value_store": {
+          "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.KeyValueStore"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.UpdateKeyValueStoreResponse": {
+      "properties": {
+        "key_value_store": {
+          "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.KeyValueStore"
+        }
+      },
+      "type": "object"
+    },
+    "api_shared_v1.BodyPathTestRequest_Request": {
+      "properties": {
+        "field_test1": {
+          "type": "string"
+        },
+        "field_test2": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "api_shared_v1.BodyPathTestResponse_Response": {
+      "properties": {
+        "field_test1": {
+          "type": "string"
+        },
+        "field_test2": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "api_shared_v1.RunTestRequest": {
+      "properties": {
+        "field_test1": {
+          "type": "string"
+        },
+        "field_test2": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "api_shared_v1.RunTestResponse": {
+      "properties": {
+        "enum_test1": {
+          "items": {
+            "$ref": "#/definitions/api_shared_v1.TestEnum"
+          },
+          "type": "array"
+        },
+        "field_test1": {
+          "type": "string"
+        },
+        "field_test2": {
+          "type": "integer"
+        },
+        "path_test1": {
+          "type": "string"
+        },
+        "path_test2": {
+          "type": "integer"
+        },
+        "query_test1": {
+          "type": "string"
+        },
+        "query_test2": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "api_shared_v1.TestEnum": {
+      "enum": [
+        0,
+        1,
+        2
+      ],
+      "format": "int32",
+      "type": "integer",
+      "x-enum-varnames": [
+        "TestEnum_TEST_ENUM_UNSPECIFIED",
+        "TestEnum_TEST_ENUM_VALUE1",
+        "TestEnum_TEST_ENUM_VALUE2"
+      ]
+    },
+    "api_shared_v1.UploadAuthorization": {
+      "properties": {
+        "headers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "method": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "api_shared_v1.UploadFileInfo": {
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "api_shared_v1.UploadTokenRequest": {
+      "properties": {
+        "filename": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "api_shared_v1.UploadTokenResponse": {
+      "properties": {
+        "authorization": {
+          "$ref": "#/definitions/api_shared_v1.UploadAuthorization"
+        },
+        "file": {
+          "$ref": "#/definitions/api_shared_v1.UploadFileInfo"
+        }
+      },
+      "type": "object"
+    },
+    "github_com_go-sphere_sphere-layout_api_entpb.Admin": {
+      "properties": {
+        "avatar": {
+          "description": "头像",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "创建时间",
+          "type": "integer"
+        },
+        "id": {
+          "description": "用户ID",
+          "type": "integer"
+        },
+        "nickname": {
+          "description": "昵称",
+          "type": "string"
+        },
+        "password": {
+          "description": "密码",
+          "type": "string"
+        },
+        "roles": {
+          "description": "权限",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "updated_at": {
+          "description": "更新时间",
+          "type": "integer"
+        },
+        "username": {
+          "description": "用户名",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "github_com_go-sphere_sphere-layout_api_entpb.AdminSession": {
+      "properties": {
+        "created_at": {
+          "description": "创建时间",
+          "type": "integer"
+        },
+        "device_info": {
+          "description": "设备信息",
+          "type": "string"
+        },
+        "expires": {
+          "description": "过期时间",
+          "type": "integer"
+        },
+        "id": {
+          "description": "会话ID",
+          "type": "integer"
+        },
+        "ip_address": {
+          "description": "IP地址",
+          "type": "string"
+        },
+        "is_revoked": {
+          "description": "是否已撤销",
+          "type": "boolean"
+        },
+        "session_key": {
+          "description": "会话ID",
+          "type": "string"
+        },
+        "uid": {
+          "description": "用户ID",
+          "type": "integer"
+        },
+        "updated_at": {
+          "description": "更新时间",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "github_com_go-sphere_sphere-layout_api_entpb.KeyValueStore": {
+      "properties": {
+        "created_at": {
+          "description": "创建时间",
+          "type": "integer"
+        },
+        "id": {
+          "description": "ID",
+          "type": "integer"
+        },
+        "key": {
+          "description": "键",
+          "type": "string"
+        },
+        "updated_at": {
+          "description": "更新时间",
+          "type": "integer"
+        },
+        "value": {
+          "description": "值",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_CreateAdminResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.CreateAdminResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_CreateKeyValueStoreResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.CreateKeyValueStoreResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_DeleteAdminResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.DeleteAdminResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_DeleteAdminSessionResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.DeleteAdminSessionResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_DeleteKeyValueStoreResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.DeleteKeyValueStoreResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_GetAdminResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.GetAdminResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_GetKeyValueStoreResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.GetKeyValueStoreResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_HistoryResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.HistoryResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_ListAdminRolesResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.ListAdminRolesResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_ListAdminSessionsResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.ListAdminSessionsResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_ListAdminsResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.ListAdminsResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_ListKeyValueStoresResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.ListKeyValueStoresResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_LoginWithPasswordResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.LoginWithPasswordResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_LogoutResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.LogoutResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_RefreshTokenResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.RefreshTokenResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_ResetCacheResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.ResetCacheResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_UpdateAdminResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.UpdateAdminResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_UpdateKeyValueStoreResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.UpdateKeyValueStoreResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_shared_v1_RunTestResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_shared_v1.RunTestResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_shared_v1_UploadTokenResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_shared_v1.UploadTokenResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-array_api_shared_v1_BodyPathTestResponse_Response": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "items": {
+            "$ref": "#/definitions/api_shared_v1.BodyPathTestResponse_Response"
+          },
+          "type": "array"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.ErrorResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an application-specific error code and is 0 for unclassified\nerrors. HTTP-level semantics are carried by the response status code,\nwhile human-readable details live in Message (and Error in debug mode).",
+          "type": "integer"
+        },
+        "error": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "success": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "structpb.Struct": {
+      "properties": {
+        "fields": {
+          "additionalProperties": {
+            "$ref": "#/definitions/structpb.Value"
+          },
+          "description": "Unordered map of dynamically typed values.",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "structpb.Value": {
+      "properties": {
+        "kind": {
+          "description": "The kind of value.\n\nTypes that are valid to be assigned to Kind:\n\n\t*Value_NullValue\n\t*Value_NumberValue\n\t*Value_StringValue\n\t*Value_BoolValue\n\t*Value_StructValue\n\t*Value_ListValue"
+        }
+      },
+      "type": "object"
+    },
+    "timestamppb.Timestamp": {
+      "properties": {
+        "nanos": {
+          "description": "Non-negative fractions of a second at nanosecond resolution. This field is\nthe nanosecond portion of the duration, not an alternative to seconds.\nNegative second values with fractions must still have non-negative nanos\nvalues that count forward in time. Must be between 0 and 999,999,999\ninclusive.",
+          "type": "integer"
+        },
+        "seconds": {
+          "description": "Represents seconds of UTC time since Unix epoch 1970-01-01T00:00:00Z. Must\nbe between -62135596800 and 253402300799 inclusive (which corresponds to\n0001-01-01T00:00:00Z to 9999-12-31T23:59:59Z).",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "sphere dash docs",
+    "title": "sphere",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/admin-session/delete/{id}": {
+      "delete": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_DeleteAdminSessionResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "DeleteAdminSession",
+        "tags": [
+          "dash.v1",
+          "dash.v1.AdminSessionService"
+        ]
+      }
+    },
+    "/api/admin-session/list": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "page",
+            "in": "query",
+            "name": "page",
+            "type": "integer"
+          },
+          {
+            "description": "page_size",
+            "in": "query",
+            "name": "page_size",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_ListAdminSessionsResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ListAdminSessions",
+        "tags": [
+          "dash.v1",
+          "dash.v1.AdminSessionService"
+        ]
+      }
+    },
+    "/api/admin/create": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "request body",
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api_dash_v1.CreateAdminRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_CreateAdminResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "CreateAdmin",
+        "tags": [
+          "dash.v1",
+          "dash.v1.AdminService"
+        ]
+      }
+    },
+    "/api/admin/delete/{id}": {
+      "delete": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_DeleteAdminResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "DeleteAdmin",
+        "tags": [
+          "dash.v1",
+          "dash.v1.AdminService"
+        ]
+      }
+    },
+    "/api/admin/detail/{id}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_GetAdminResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "GetAdmin",
+        "tags": [
+          "dash.v1",
+          "dash.v1.AdminService"
+        ]
+      }
+    },
+    "/api/admin/list": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "page",
+            "in": "query",
+            "name": "page",
+            "type": "integer"
+          },
+          {
+            "description": "page_size",
+            "in": "query",
+            "name": "page_size",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_ListAdminsResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ListAdmins",
+        "tags": [
+          "dash.v1",
+          "dash.v1.AdminService"
+        ]
+      }
+    },
+    "/api/admin/role/list": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_ListAdminRolesResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ListAdminRoles",
+        "tags": [
+          "dash.v1",
+          "dash.v1.AdminService"
+        ]
+      }
+    },
+    "/api/admin/update": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "request body",
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api_dash_v1.UpdateAdminRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_UpdateAdminResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "UpdateAdmin",
+        "tags": [
+          "dash.v1",
+          "dash.v1.AdminService"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "request body",
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api_dash_v1.LoginWithPasswordRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_LoginWithPasswordResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "LoginWithPassword",
+        "tags": [
+          "dash.v1",
+          "dash.v1.AuthService"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Logout deletes the auth cookie and revokes the refresh session it names.,, The cookie is HttpOnly, so this endpoint is the only way a browser can drop, that credential: scripts cannot read, overwrite, or delete it. A logout that, only clears client state leaves the token valid until it expires., Idempotent: an unparsable token or a session row that is already gone counts, as logged out and still clears the cookie. The access token itself is a JWT, and stays valid until it expires — deleting the cookie is what makes the, logout real, so send this request and let it finish before navigating away, (a navigation aborts in-flight requests and the Set-Cookie is then lost).",
+        "parameters": [
+          {
+            "description": "request body",
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api_dash_v1.LogoutRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_LogoutResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Logout",
+        "tags": [
+          "dash.v1",
+          "dash.v1.AuthService"
+        ]
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "request body",
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api_dash_v1.RefreshTokenRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_RefreshTokenResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "RefreshToken",
+        "tags": [
+          "dash.v1",
+          "dash.v1.AuthService"
+        ]
+      }
+    },
+    "/api/cache/reset": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_ResetCacheResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ResetCache",
+        "tags": [
+          "dash.v1",
+          "dash.v1.SystemService"
+        ]
+      }
+    },
+    "/api/key-value-store/create": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "request body",
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api_dash_v1.CreateKeyValueStoreRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_CreateKeyValueStoreResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "CreateKeyValueStore",
+        "tags": [
+          "dash.v1",
+          "dash.v1.KeyValueStoreService"
+        ]
+      }
+    },
+    "/api/key-value-store/delete/{id}": {
+      "delete": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_DeleteKeyValueStoreResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "DeleteKeyValueStore",
+        "tags": [
+          "dash.v1",
+          "dash.v1.KeyValueStoreService"
+        ]
+      }
+    },
+    "/api/key-value-store/detail/{id}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_GetKeyValueStoreResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "GetKeyValueStore",
+        "tags": [
+          "dash.v1",
+          "dash.v1.KeyValueStoreService"
+        ]
+      }
+    },
+    "/api/key-value-store/list": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "page",
+            "in": "query",
+            "name": "page",
+            "type": "integer"
+          },
+          {
+            "description": "page_size",
+            "in": "query",
+            "name": "page_size",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_ListKeyValueStoresResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ListKeyValueStores",
+        "tags": [
+          "dash.v1",
+          "dash.v1.KeyValueStoreService"
+        ]
+      }
+    },
+    "/api/key-value-store/update": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "request body",
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api_dash_v1.UpdateKeyValueStoreRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_UpdateKeyValueStoreResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "UpdateKeyValueStore",
+        "tags": [
+          "dash.v1",
+          "dash.v1.KeyValueStoreService"
+        ]
+      }
+    },
+    "/api/logs/history": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "History pages backwards through entries still retained in memory.",
+        "parameters": [
+          {
+            "description": "before_seq",
+            "in": "query",
+            "name": "before_seq",
+            "type": "integer"
+          },
+          {
+            "description": "limit",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "description": "min_level",
+            "in": "query",
+            "name": "min_level",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_HistoryResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "History",
+        "tags": [
+          "dash.v1",
+          "dash.v1.LogService"
+        ]
+      }
+    },
+    "/api/logs/tail": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Tail streams a recent backfill followed by live log entries over SSE., Reconnect with the last stream_id and last_seq received.",
+        "parameters": [
+          {
+            "description": "stream_id",
+            "in": "query",
+            "name": "stream_id",
+            "type": "string"
+          },
+          {
+            "description": "from_seq",
+            "in": "query",
+            "name": "from_seq",
+            "type": "integer"
+          },
+          {
+            "description": "tail_limit",
+            "in": "query",
+            "name": "tail_limit",
+            "type": "integer"
+          },
+          {
+            "description": "min_level",
+            "in": "query",
+            "name": "min_level",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "text/event-stream"
+        ],
+        "responses": {
+          "200": {
+            "description": "server-sent events stream of this message; terminated by a done or error event",
+            "schema": {
+              "$ref": "#/definitions/api_dash_v1.TailResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Tail",
+        "tags": [
+          "dash.v1",
+          "dash.v1.LogService"
+        ]
+      }
+    },
+    "/api/test/body_path_test": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "test comment line1, test comment line2, test comment line3",
+        "parameters": [
+          {
+            "description": "request body",
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api_shared_v1.BodyPathTestRequest_Request"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-array_api_shared_v1_BodyPathTestResponse_Response"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "BodyPathTest",
+        "tags": [
+          "shared.v1",
+          "shared.v1.TestService"
+        ]
+      }
+    },
+    "/api/test/{path_test1}/second/{path_test2}": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "path_test1",
+            "in": "path",
+            "name": "path_test1",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "path_test2",
+            "in": "path",
+            "name": "path_test2",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "description": "query_test1",
+            "in": "query",
+            "name": "query_test1",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "query_test2",
+            "in": "query",
+            "name": "query_test2",
+            "type": "integer"
+          },
+          {
+            "collectionFormat": "csv",
+            "description": "enum_test1",
+            "in": "query",
+            "items": {
+              "type": "integer"
+            },
+            "name": "enum_test1",
+            "type": "array"
+          },
+          {
+            "description": "request body",
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api_shared_v1.RunTestRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_shared_v1_RunTestResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "RunTest",
+        "tags": [
+          "shared.v1",
+          "shared.v1.TestService"
+        ]
+      }
+    },
+    "/api/upload/token": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "request body",
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api_shared_v1.UploadTokenRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_shared_v1_UploadTokenResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "UploadToken",
+        "tags": [
+          "shared.v1",
+          "shared.v1.StorageService"
+        ]
+      }
+    }
+  },
+  "produces": [
+    "application/json"
+  ],
+  "security": [
+    {
+      "ApiKeyAuth ": [
+        ""
+      ]
+    }
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "description": "JWT token",
+      "in": "header",
+      "name": "Authorization",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0"
 }

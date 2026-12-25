@@ -6,6 +6,7 @@ import { Search, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { DateRangePicker } from "./date-picker";
+import { messages } from "./locale";
 import type { Option } from "./options";
 
 export interface Filters<N extends string = string> {
@@ -61,7 +62,7 @@ export function FilterBar(props: {
       {filters.active && (
         <Button variant="ghost" onClick={filters.reset}>
           <X />
-          Reset
+          {messages().reset}
         </Button>
       )}
     </div>
@@ -137,7 +138,7 @@ export function SelectFilter<N extends string>(
         <SelectValue placeholder={label} />
       </SelectTrigger>
       <SelectContent position="popper">
-        <SelectItem value={ANY}>Any {label.toLowerCase()}</SelectItem>
+        <SelectItem value={ANY}>{messages().anyOf(label)}</SelectItem>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
             {option.label}

@@ -1,3 +1,5 @@
+import { messages } from "./locale";
+
 const TOKEN = /"[^"\\]*(?:\\.[^"\\]*)*"|[{}[\],:]|[^\s{}[\],:"]+/g;
 
 /** Why text is not JSON, with the place, or undefined when it is. For a schema's superRefine. */
@@ -5,7 +7,7 @@ export function jsonProblem(text: string): string | undefined {
   try {
     JSON.parse(text);
   } catch (error) {
-    return error instanceof Error ? error.message : String(error);
+    return messages().invalidJson(error instanceof Error ? error.message : String(error));
   }
 }
 

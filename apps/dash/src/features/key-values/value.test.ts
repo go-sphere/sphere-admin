@@ -7,7 +7,7 @@ it.each(["", "plain", '{"名称":"值"}'])("round-trips %j", (text) => {
 
 it("reads a missing value as empty and refuses binary data", () => {
   expect(decodeValue(undefined)).toBe("");
-  expect(decodeValue(btoa("\xff\xfe") as never)).toBeNull();
+  expect(decodeValue(btoa("\xff\xfe"))).toBeNull();
 });
 
 it.each([
@@ -20,5 +20,5 @@ it.each([
 });
 
 it("has no text for binary data", () => {
-  expect(viewValue(btoa("\xff\xfe") as never)).toEqual({ kind: "Binary", size: 2, text: null });
+  expect(viewValue(btoa("\xff\xfe"))).toEqual({ kind: "Binary", size: 2, text: null });
 });

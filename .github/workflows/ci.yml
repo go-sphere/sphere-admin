@@ -24,4 +24,4 @@ jobs:
       - name: Check generated client
         run: pnpm gen:api && git diff --exit-code
       - run: pnpm check
-      - run: pnpm build
+      - run: pnpm build:all

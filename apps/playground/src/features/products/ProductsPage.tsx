@@ -8,6 +8,7 @@ import {
   EmptyState,
   IconButton,
   loadAllPages,
+  localeTag,
   PageHeader,
   parseDateRange,
   RowActions,
@@ -38,7 +39,7 @@ import {
   updateProducts,
 } from "./products";
 
-const money = new Intl.NumberFormat(undefined, { style: "currency", currency: "USD" });
+const money = new Intl.NumberFormat(localeTag(), { style: "currency", currency: "USD" });
 
 const csvColumns: CsvColumns<Product> = {
   ID: (product) => product.id,
@@ -97,7 +98,7 @@ export function ProductsPage() {
         <div className="flex items-center gap-3">
           <Thumbnail src={product.image} alt={product.name} className="size-10" />
           <div>
-            <RowLink to={`/examples/${product.id}`}>{product.name}</RowLink>
+            <RowLink to={`/products/${product.id}`}>{product.name}</RowLink>
             <div className="text-muted-foreground text-xs">{categoryName(product.categoryId)}</div>
           </div>
         </div>
@@ -152,7 +153,7 @@ export function ProductsPage() {
           <IconButton
             icon={Pencil}
             label={`Edit ${product.name}`}
-            to={`/examples/${product.id}/edit`}
+            to={`/products/${product.id}/edit`}
           />
           <RowActions
             label={product.name}
@@ -186,7 +187,7 @@ export function ProductsPage() {
           Export
         </Button>
         <Button asChild>
-          <Link to="/examples/new">
+          <Link to="/products/new">
             <Plus />
             New product
           </Link>

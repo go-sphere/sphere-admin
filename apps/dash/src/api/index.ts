@@ -15,21 +15,20 @@ export const sessionStore = createSessionStore("sphere-dash-session");
 
 /**
  * What every call passes through, in this order. This is the place for a header, a log of slow calls, or
- * an error code that means the same on every page. The access token is not one of them: see createAuth.
+ * an error status that means the same on every page. The access token is not one of them: see createAuth.
  */
 const interceptors: HttpInterceptor[] = [];
 
 function connect(send?: typeof fetch) {
-  const client = new HttpClient();
-  client.instance = createHttp({ fetch: send, timeout: 30_000, interceptors });
-  return new Api(client).api;
+  const customFetch = createHttp({ fetch: send, timeout: 30_000, interceptors });
+  return new Api(new HttpClient({ baseUrl: "", customFetch })).api;
 }
 
 /** For the auth endpoints, which must not go through the refresh logic they implement. */
 const publicApi = connect();
 
 function toSession(tokens: ApiDashV1LoginWithPasswordResponse): Session {
-  return newSession(tokens.access_token ?? "", tokens.refresh_token ?? "");
+  return newSession(tokens.access_token ?? "", tokens.refresh_token ?? "", tokens.permissions);
 }
 
 const auth = createAuth({

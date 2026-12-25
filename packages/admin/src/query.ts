@@ -2,12 +2,9 @@ import { ApiError, type SessionStore } from "@sphere/client";
 import { MutationCache, QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { userOf } from "./auth";
+import { errorMessage } from "./error-message";
 
 const MAX_RETRIES = 2;
-
-export function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
 
 /**
  * The app's QueryClient. A failed mutation shows a toast, so pages do not handle its error. Only an

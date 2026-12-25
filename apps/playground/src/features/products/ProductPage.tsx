@@ -8,6 +8,7 @@ import {
   formatDate,
   formatTime,
   Legend,
+  localeTag,
   PageHeader,
   PageTabs,
   Panel,
@@ -41,14 +42,14 @@ export function ProductPage() {
   const query = useProduct(Number(useParams().id));
   return (
     <>
-      <BackLink to="/examples">Products</BackLink>
+      <BackLink to="/products">Products</BackLink>
       <QueryView query={query}>
         {(product) => (
           <>
             <PageHeader title={product.name} description={categoryName(product.categoryId)}>
               {product.status !== "recalled" && <Recall product={product} />}
               <Button asChild>
-                <Link to={`/examples/${product.id}/edit`}>
+                <Link to={`/products/${product.id}/edit`}>
                   <Pencil />
                   Edit
                 </Link>
@@ -142,7 +143,7 @@ const sales: Series[] = [
   { label: "Last year", color: "bg-chart" },
   { label: "This year", color: "bg-primary" },
 ];
-const monthName = new Intl.DateTimeFormat("en", { month: "short" });
+const monthName = new Intl.DateTimeFormat(localeTag(), { month: "short" });
 
 /** Two series side by side. */
 function Sales({ id }: { id: number }) {

@@ -5,7 +5,7 @@ A small admin dashboard template for projects created from
 with token refresh, permissions, admins with avatar upload, sessions, key values, live logs over SSE,
 cache reset, and an overview of the traffic drawn from those logs.
 
-React with the React Compiler, React Router, TanStack Query and Form, Zod, axios, Tailwind and shadcn/ui on
+React with the React Compiler, React Router, TanStack Query and Form, Zod, Tailwind and shadcn/ui on
 Vite, in a pnpm workspace. The usual list with a form comes from one definition; every other page is plain
 React that calls the generated API client and puts ready-made parts together. Both use the same parts, so a
 page can move from one to the other.
@@ -24,20 +24,23 @@ SPHERE_API=http://127.0.0.1:9000 pnpm dev     # another backend
 |---|---|
 | `pnpm check` | Lint, type check and test |
 | `pnpm build` | Build into `apps/dash/dist` |
+| `pnpm dev:playground` | Open the examples. They need no backend |
 | `pnpm format` | Format and apply safe lint fixes |
-| `pnpm gen:api [file]` | Regenerate the API client, from a new `Dash_swagger.json` when given one |
+| `pnpm gen:api` | Regenerate the API client. `SPHERE_SWAGGER` says from what, see [below](#use-with-a-backend-project) |
 
 ## Structure
 
 ```text
 apps/dash        The dashboard: routes, permissions, generated client, one directory per feature
+apps/playground  The ready-made parts and the options of the shell at work, on pretend data
 packages/client  HTTP with interceptors, session, token refresh, errors, SSE and upload. No React
 packages/ui      shadcn/ui components and the theme
+packages/api-gen Makes the API client from the swagger file of the backend. Runs in Node only
 packages/admin   The application shell with login, menu and routing; lists, forms and other everyday parts
 ```
 
-Business code goes in `apps`. `packages` never import code generated from a project's proto files, so
-they can be copied between projects unchanged. [AGENTS.md](AGENTS.md) has the rules, the steps for a new
+Business code goes in `apps`. `packages` never import from there, so a project can leave them as they are
+and [merge newer versions](docs/UPGRADING.md). [AGENTS.md](AGENTS.md) has the rules, the steps for a new
 feature, and what to know about the API.
 
 | To change | Go to |
@@ -45,8 +48,9 @@ feature, and what to know about the API.
 | The title and the login page | `apps/dash/src/main.tsx` |
 | The logo, and the colors that follow it | `apps/dash/src/assets`, `packages/ui/src/theme.css` |
 | The menu and the first page after login | `apps/dash/src/routes.tsx` |
-| What each role sees | `apps/dash/src/acl.ts` |
-| Headers, logs and error codes of every request, and the timeout | `apps/dash/src/api/index.ts` |
+| The permissions a page can ask for | `apps/dash/src/acl.ts`. Which role has them is up to the backend |
+| The language | `locale` in `apps/dash/src/main.tsx` |
+| Headers, logs and errors of every request, and the timeout | `apps/dash/src/api/index.ts` |
 | The version of a dependency | The catalog in `pnpm-workspace.yaml` |
 
 ## A list and a form in one file
@@ -81,20 +85,23 @@ const interceptors: HttpInterceptor[] = [
   { onRequest: ({ headers }) => void headers.set("X-Tenant", currentTenant()) },
   {
     onError: (error) => {
-      if (error instanceof ApiError && error.code === PLAN_EXPIRED) location.hash = "#/billing";
+      if (error instanceof ApiError && error.status === 402) location.hash = "#/billing";
     },
   },
 ];
 ```
 
-The token, its refresh and the second try after a 401 are already taken care of below them. `createHttp`
-returns an ordinary axios instance, for the rare case that needs more.
+Look at `error.status` rather than `error.code`: each proto error enum counts its codes from the same
+start, so one number can mean two things.
+
+The token, its refresh and the second try after a 401 are already taken care of below them. `request` and
+`response` are close to those of `fetch`, which sends the calls. A call can bring its own timeout:
+`api.xxx(query, { timeout: 120_000 })`.
 
 ## Ready-made parts
 
-`pnpm dev` has two examples in the menu, with pretend data and the code in
-`apps/dash/src/features/examples`. Production builds leave them out. "Quick CRUD" is made by `createCrud`.
-"Examples" is written by hand and shows
+`pnpm dev:playground` shows them with pretend data and without a backend. "Customers" is made by
+`createCrud`. "Products" is written by hand and shows
 
 - lists with search, select and date filters, sorting, column choice, bulk actions, row menus, automatic
   refresh and CSV export, all kept in the URL where a link should keep them;
@@ -104,8 +111,8 @@ returns an ordinary axios instance, for the rare case that needs more.
 - pictures that open in full size, bar charts, status badges, switches that save at once, copy buttons,
   tabs, and dialogs that ask for a reason.
 
-[AGENTS.md](AGENTS.md#ready-made-parts) lists them all. Delete the directory and `examples` in
-`routes.tsx` when you no longer need them.
+[AGENTS.md](AGENTS.md#ready-made-parts) lists them all. Delete `apps/playground` when you
+no longer need it.
 
 ## The application shell
 
@@ -116,7 +123,6 @@ createAdminApp({
   title: "Sphere Dashboard",
   logo,
   session: { store: sessionStore, login, logout },
-  grants,   // role → permissions, from acl.ts
   pages,    // menu and routes, from routes.tsx
 }).mount("#root");
 ```
@@ -124,16 +130,49 @@ createAdminApp({
 It brings the menu, a page search (⌘K or Ctrl+K), the theme choice, the login page and the permission
 checks. When a new build has been deployed, open tabs offer to reload.
 
-A second dashboard is another directory in `apps` with its own API client, permissions and pages. Pass
-`loginPage` to replace the login page, or build a different arrangement from the exported parts.
+What only your project needs goes in as an option. `apps/playground/src/main.tsx` uses most of them:
+
+| Option | What it adds |
+|---|---|
+| `permission: null` on a page | A page for everyone who is logged in |
+| `href` instead of `path` in `pages` | A link to another website in the menu |
+| `publicPages` | Pages that need no login |
+| `slots.AccountMenu`, `slots.Sidebar`, `slots.Tools` | Your own parts in the account menu, above the menu, and beside the title |
+| `wrapper` | A component around all pages, for contexts of your own |
+| `loginPage` | Another login page |
+| `locale` | The language of the menu, the dialogs, the dates and the rest of `packages` |
+
+What has to be ready before the first page, such as a setting from the server, is an `await` before
+`createAdminApp`.
+
+An app has one language. `en` and `zhCN` are included; another one is an object of the same type, and the
+type check names the texts that are missing. Write your own pages in that language directly. To change
+single texts:
+
+```ts
+locale: { ...zhCN, messages: { ...zhCN.messages, loginHint: "请使用工号登录。" } }
+```
+
+A second dashboard is another directory in `apps` with its own API client, permissions and pages.
 
 ## Use with a backend project
 
-Keep this repository beside the backend as `../sphere-dashboard`, or point `DASH_DIR` at it. Then, in
-the backend project:
+The API client is generated here, from the swagger file that `make gen/docs` writes in the backend project.
+`SPHERE_SWAGGER` says where that is: a path, from the root of this repository, or an address.
 
 ```sh
-make gen/dts                          # regenerate the client from the current proto files
+SPHERE_SWAGGER=../my-backend/swagger/dash/Dash_swagger.json pnpm gen:api
+SPHERE_SWAGGER=http://localhost:9999/dash/doc/swagger/doc.json pnpm gen:api    # while make run/swag runs
+```
+
+Set it once in `apps/dash/.env` for everyone, or in `apps/dash/.env.local` for yourself, and `pnpm gen:api` is
+enough. `SPHERE_API` can be set there as well. The file is copied to `apps/dash/swagger.json`; commit that
+together with the client. Without `SPHERE_SWAGGER` the client is made from this copy, so it needs no backend.
+
+To put the dashboard into the binary of the backend, keep this repository beside it as
+`../sphere-dashboard`, or point `DASH_DIR` at it. Then, in the backend project:
+
+```sh
 make build/assets                     # build the dashboard and copy it into assets/dash
 make build GO_TAGS=embed_dash         # build a binary that contains it
 ```
@@ -147,21 +186,16 @@ dashboard is opened from; the generated config allows `http://localhost:*` only.
 
 `sphere-telegram-layout` has no log service. For a backend made from it, delete
 `features/logs`, `features/overview`, which reads the same log, and their two entries in `routes.tsx`
-before you run `make gen/dts`. Both paths are under `apps/dash/src`.
+before you run `pnpm gen:api`. Both paths are under `apps/dash/src`.
 
-The styles need a browser from 2024 or later (Chrome 123, Firefox 120, Safari 17.5), because the theme
-uses `light-dark()`.
+The styles need a browser from 2024 or later (Chrome 123, Firefox 124, Safari 17.5), because of
+`light-dark()` in the theme and `AbortSignal.any` in the requests.
 
 ## Take over a newer version
 
-Projects are copies of this template. As long as yours has not changed `packages`:
-
-1. Replace `packages`, `AGENTS.md`, which describes it, and `apps/dash/scripts` with the new ones.
-2. Copy the versions that changed in the catalog of `pnpm-workspace.yaml`, and compare
-   `apps/dash/package.json` and `apps/dash/src/api/index.ts`, which connects the generated client.
-3. Run `pnpm install`, `pnpm gen:api`, `pnpm check` and `pnpm build`. The type check points at what moved.
-
-The rest of `apps/dash` is yours. Pick from it what you like.
+Clone this repository for a new project and keep its history. A newer version is then a `git merge`.
+[docs/UPGRADING.md](docs/UPGRADING.md) has the steps, also for a project that was copied without the
+history, and [CHANGELOG.md](CHANGELOG.md) says what changed.
 
 ## License
 

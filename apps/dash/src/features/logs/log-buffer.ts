@@ -29,8 +29,7 @@ function toEntry(entry: ApiDashV1LogEntry): LogEntry {
     level: entry.level ?? "",
     name: entry.name ?? "",
     message: entry.message ?? "",
-    // A Struct is a plain object in the JSON, not the {fields} wrapper swagger declares.
-    attrs: (entry.attrs ?? {}) as Record<string, unknown>,
+    attrs: entry.attrs ?? {},
   };
 }
 

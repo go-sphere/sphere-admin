@@ -2,6 +2,7 @@ import {
   BarChart,
   EmptyState,
   Legend,
+  localeTag,
   PageHeader,
   Panel,
   Segmented,
@@ -54,10 +55,13 @@ const LIST_LENGTH = 8;
 /** p95 above this is worth a look. Set it to what your service promises. */
 const SLOW_MS = 1000;
 
-const clock = new Intl.DateTimeFormat(undefined, { timeStyle: "short", hourCycle: "h23" });
-const clockSeconds = new Intl.DateTimeFormat(undefined, { timeStyle: "medium", hourCycle: "h23" });
-const percent = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
-const count = new Intl.NumberFormat();
+const clock = new Intl.DateTimeFormat(localeTag(), { timeStyle: "short", hourCycle: "h23" });
+const clockSeconds = new Intl.DateTimeFormat(localeTag(), {
+  timeStyle: "medium",
+  hourCycle: "h23",
+});
+const percent = new Intl.NumberFormat(localeTag(), { style: "percent", maximumFractionDigits: 1 });
+const count = new Intl.NumberFormat(localeTag());
 const amount = (n: number, noun: string) => `${count.format(n)} ${noun}${n === 1 ? "" : "s"}`;
 
 /** The current time, updated every interval while it is running. */

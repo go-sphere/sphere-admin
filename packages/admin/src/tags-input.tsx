@@ -2,6 +2,7 @@ import { Badge } from "@sphere/ui/badge";
 import { cn } from "@sphere/ui/utils";
 import { X } from "lucide-react";
 import { type ComponentProps, useState } from "react";
+import { messages } from "./locale";
 
 /** A list of short texts. Enter, a comma or leaving the field adds one, Backspace removes the last. */
 export function TagsInput(
@@ -35,7 +36,7 @@ export function TagsInput(
           {tag}
           <button
             type="button"
-            aria-label={`Remove ${tag}`}
+            aria-label={messages().removeNamed(tag)}
             disabled={disabled}
             className="rounded-full p-0.5 outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => onChange(value.filter((other) => other !== tag))}

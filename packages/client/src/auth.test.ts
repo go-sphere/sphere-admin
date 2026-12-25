@@ -29,6 +29,7 @@ const session = (n: number, expiresAt = Date.now() + HOUR): Session => ({
   accessToken: `access-${n}`,
   refreshToken: `refresh-${n}`,
   expiresAt,
+  permissions: [],
 });
 
 /** A server that rotates tokens like the dash API: a refresh token works once. */

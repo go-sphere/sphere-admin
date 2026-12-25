@@ -1,0 +1,4 @@
+@import "@sphere/ui/theme.css";
+
+/* Tailwind only scans this app by default, but the packages hold class names too. */
+@source "../../../packages";

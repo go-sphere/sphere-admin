@@ -5,16 +5,22 @@ export interface Session {
   refreshToken: string;
   /** When the access token expires, in milliseconds on this machine's clock. */
   expiresAt: number;
+  /** What the server allows the user, as it said when it issued the token. */
+  permissions: readonly string[];
 }
 
 /**
- * Builds a session from a login or refresh response. The expiry comes from the token's lifetime
- * rather than its absolute time: with a clock that runs ahead, the latter would make every request
- * refresh first.
+ * Builds a session from a login or refresh response, which leaves out an empty list of permissions. The
+ * expiry comes from the token's lifetime rather than its absolute time: with a clock that runs ahead,
+ * the latter would make every request refresh first.
  */
-export function newSession(accessToken: string, refreshToken: string): Session {
+export function newSession(
+  accessToken: string,
+  refreshToken: string,
+  permissions: readonly string[] = [],
+): Session {
   const { exp = 0, iat = 0 } = decodeJwt(accessToken);
-  return { accessToken, refreshToken, expiresAt: Date.now() + (exp - iat) * 1000 };
+  return { accessToken, refreshToken, expiresAt: Date.now() + (exp - iat) * 1000, permissions };
 }
 
 /** The one place that knows whether the user is logged in. Fits useSyncExternalStore. */
@@ -33,7 +39,8 @@ function parse(raw: string | null): Session | null {
     const valid =
       typeof value?.accessToken === "string" &&
       typeof value.refreshToken === "string" &&
-      typeof value.expiresAt === "number";
+      typeof value.expiresAt === "number" &&
+      Array.isArray(value.permissions);
     return valid ? value : null;
   } catch {
     return null;

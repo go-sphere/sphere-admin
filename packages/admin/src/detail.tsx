@@ -6,8 +6,9 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { ArrowLeft, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, type LinkProps } from "react-router";
+import { errorMessage } from "./error-message";
+import { messages } from "./locale";
 import { listPath } from "./pagination";
-import { errorMessage } from "./query";
 import { EmptyState, NotFound } from "./status";
 
 /** Leads from a page to the list above it, at the page number the user came from. */
@@ -51,11 +52,11 @@ export function QueryView<T>(props: {
     return (
       <EmptyState
         icon={TriangleAlert}
-        title="This could not be loaded"
+        title={messages().loadFailed}
         description={errorMessage(error)}
       >
         <Button variant="outline" onClick={() => query.refetch()}>
-          Try again
+          {messages().tryAgain}
         </Button>
       </EmptyState>
     );

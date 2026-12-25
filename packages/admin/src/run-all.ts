@@ -1,4 +1,5 @@
-import { errorMessage } from "./query";
+import { errorMessage } from "./error-message";
+import { messages } from "./locale";
 
 /** How many calls run at the same time, so that a long selection does not flood the server. */
 const AT_ONCE = 4;
@@ -26,5 +27,7 @@ export async function runAll<T>(
   await Promise.all(Array.from({ length: AT_ONCE }, work));
   if (reasons.length === 0) return;
   const why = [...new Set(reasons)].slice(0, 3).join("; ");
-  throw new Error(items.length === 1 ? why : `${reasons.length} of ${items.length} failed: ${why}`);
+  throw new Error(
+    items.length === 1 ? why : messages().someFailed(reasons.length, items.length, why),
+  );
 }

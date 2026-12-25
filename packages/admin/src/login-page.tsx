@@ -3,7 +3,8 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@sphere/ui/field";
 import { Input } from "@sphere/ui/input";
 import { useActionState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { errorMessage } from "./query";
+import { errorMessage } from "./error-message";
+import { messages } from "./locale";
 
 /** Shown to everyone, also when logged in: redirecting from here could loop with RequireAuth. */
 export function LoginPage(props: {
@@ -13,6 +14,7 @@ export function LoginPage(props: {
   login: (username: string, password: string) => Promise<void>;
 }) {
   const { title, logo, login } = props;
+  const t = messages();
   const navigate = useNavigate();
   const { state } = useLocation();
   const [failed, submit, pending] = useActionState(
@@ -39,11 +41,11 @@ export function LoginPage(props: {
         <div className="w-full max-w-sm">
           <img src={logo} alt="" className="mb-6 size-14 lg:hidden" />
           <h1 className="font-semibold text-2xl tracking-tight">{title}</h1>
-          <p className="mt-1 mb-8 text-muted-foreground text-sm">Log in with your admin account.</p>
+          <p className="mt-1 mb-8 text-muted-foreground text-sm">{t.loginHint}</p>
           <form action={submit}>
             <FieldGroup className="gap-5">
               <Field>
-                <FieldLabel htmlFor="username">Username</FieldLabel>
+                <FieldLabel htmlFor="username">{t.username}</FieldLabel>
                 <Input
                   id="username"
                   name="username"
@@ -55,7 +57,7 @@ export function LoginPage(props: {
                 />
               </Field>
               <Field>
-                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <FieldLabel htmlFor="password">{t.password}</FieldLabel>
                 <Input
                   id="password"
                   name="password"
@@ -67,7 +69,7 @@ export function LoginPage(props: {
               </Field>
               {failed.error && <FieldError>{failed.error}</FieldError>}
               <Button type="submit" size="lg" disabled={pending}>
-                {pending ? "Logging in…" : "Log in"}
+                {pending ? t.loggingIn : t.login}
               </Button>
             </FieldGroup>
           </form>

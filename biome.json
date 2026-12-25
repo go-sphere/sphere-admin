@@ -14,8 +14,73 @@
   },
   "overrides": [
     {
+      "includes": ["packages/admin/src/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/apps/**", "@sphere/dash", "@sphere/playground"],
+                    "message": "packages do not know the apps. Take what differs between projects as an option."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/client/src/**", "packages/api-gen/src/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react-*",
+                      "react/**",
+                      "@tanstack/**",
+                      "sonner",
+                      "@sphere/**",
+                      "**/apps/**"
+                    ],
+                    "message": "packages/client and packages/api-gen are plain TypeScript: no React, and no other package of the workspace."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["packages/ui/src/*.tsx"],
-      "linter": { "enabled": false }
+      "linter": {
+        "rules": {
+          "recommended": false,
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@sphere/**", "@tanstack/**", "react-router", "**/apps/**"],
+                    "message": "packages/ui only draws: no data, no routes, and no other package of the workspace."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "css": {

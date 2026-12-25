@@ -1,15 +1,18 @@
-import type { Grants, SessionStore } from "@sphere/client";
+import type { SessionStore } from "@sphere/client";
 import { Toaster } from "@sphere/ui/sonner";
 import { TooltipProvider } from "@sphere/ui/tooltip";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { type ComponentType, StrictMode } from "react";
+import { type ComponentType, Fragment, type ReactNode, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createHashRouter, Navigate, type RouteObject, RouterProvider } from "react-router";
 import { toast } from "sonner";
-import { AppShell, type NavItem } from "./app-shell";
-import { AuthProvider, RequireAuth, RequirePermission } from "./auth";
-import { createQueryClient, errorMessage } from "./query";
-import { NotFound, RouteError } from "./status";
+import { AppShell, type NavLink, type NavPage, type ShellSlots } from "./app-shell";
+import { AuthProvider, RequireAuth, RequirePermission, useAuth } from "./auth";
+import { errorMessage } from "./error-message";
+import { type Locale, localeTag, messages, setLocale } from "./locale";
+import { en } from "./locales/en";
+import { createQueryClient } from "./query";
+import { Forbidden, NotFound, RouteError } from "./status";
 import { applyTheme, useTheme } from "./theme";
 import { useUpdateNotice } from "./update-notice";
 
@@ -17,11 +20,17 @@ import { useUpdateNotice } from "./update-notice";
 export type LoadPage = () => Promise<ComponentType>;
 
 /** A page with its menu entry. */
-export interface AdminPage<P extends string = string> extends NavItem {
-  permission: P;
+export interface AdminPage<P extends string = string> extends NavPage {
+  /** Who may open it. Null means everyone who is logged in. */
+  permission: P | null;
   load: LoadPage;
   /** The pages below it by relative path. They share its permission and its menu entry. */
   children?: Readonly<Record<string, LoadPage>>;
+}
+
+/** A menu entry that leads to another website. */
+export interface AdminLink<P extends string = string> extends NavLink {
+  permission: P | null;
 }
 
 export interface AdminAppOptions<P extends string> {
@@ -35,12 +44,21 @@ export interface AdminAppOptions<P extends string> {
     login: (username: string, password: string) => Promise<void>;
     logout: () => Promise<void>;
   };
-  /** The permissions of each role. They decide what to show; the server decides what is allowed. */
-  grants: Grants<P>;
-  /** In the order of the menu. The first one is the page after login. */
-  pages: readonly AdminPage<P>[];
+  /** In the order of the menu. The first one the user may open is the page after login. */
+  pages: readonly (AdminPage<P> | AdminLink<P>)[];
+  /**
+   * Pages that need no login, by path, such as "/forgot-password". They stand alone: without the menu,
+   * and without an entry in it.
+   */
+  publicPages?: Readonly<Record<string, LoadPage>>;
   /** Replaces the login page. It has to call login and then go to `state.from` or "/". */
   loginPage?: LoadPage;
+  /** Additions to the frame around the pages. */
+  slots?: ShellSlots;
+  /** Goes around all pages, for contexts of your own. It can use useAuth and useQuery, but no routes. */
+  wrapper?: ComponentType<{ children: ReactNode }>;
+  /** The language of everything this package shows. English without it. */
+  locale?: Locale;
 }
 
 /**
@@ -48,43 +66,59 @@ export interface AdminAppOptions<P extends string> {
  * that needs another arrangement can build it from the same exported parts.
  */
 export function createAdminApp<P extends string>(options: AdminAppOptions<P>) {
+  setLocale(options.locale ?? en);
+  const Wrapper = options.wrapper ?? Fragment;
   const queryClient = createQueryClient(options.session.store);
   // A hash router, because the Go server has no fallback to index.html for unknown paths.
   const router = createHashRouter(routesOf(options));
   return {
-    mount(selector: string) {
+    /** Shows the app in the element. Returns a function that takes it away again. */
+    mount(selector: string): () => void {
       const root = document.querySelector(selector);
       if (!root) throw new Error(`There is no element ${selector} to mount the app in`);
       document.title = options.title;
+      document.documentElement.lang = localeTag();
       applyTheme();
-      createRoot(root).render(
+      const reactRoot = createRoot(root);
+      reactRoot.render(
         <StrictMode>
           <QueryClientProvider client={queryClient}>
-            <AuthProvider store={options.session.store} grants={options.grants}>
+            <AuthProvider store={options.session.store}>
               <TooltipProvider delayDuration={300}>
-                <RouterProvider router={router} />
+                <Wrapper>
+                  <RouterProvider router={router} />
+                </Wrapper>
               </TooltipProvider>
-              <Messages />
+              <Notices />
             </AuthProvider>
           </QueryClientProvider>
         </StrictMode>,
       );
+      return () => reactRoot.unmount();
     },
   };
 }
 
-function Messages() {
+function Notices() {
   useUpdateNotice();
   return <Toaster position="top-center" theme={useTheme().theme} />;
+}
+
+/** Leads to the first page of the menu that the user may open. */
+function Home({ pages }: { pages: readonly AdminPage[] }) {
+  const { can } = useAuth();
+  const first = pages.find(({ permission }) => permission === null || can(permission));
+  return first ? <Navigate to={first.path} replace /> : <Forbidden />;
 }
 
 const lazy = (load: LoadPage) => async () => ({ Component: await load() });
 
 function routesOf<P extends string>(options: AdminAppOptions<P>): RouteObject[] {
-  const { title, logo, session, pages, loginPage } = options;
+  const { title, logo, session, publicPages = {}, loginPage, slots } = options;
+  const pages = options.pages.filter((page) => "path" in page);
 
   function logout() {
-    session.logout().catch((error) => toast.error(`Could not log out: ${errorMessage(error)}`));
+    session.logout().catch((error) => toast.error(messages().logoutFailed(errorMessage(error))));
   }
 
   async function defaultLoginPage() {
@@ -98,14 +132,21 @@ function routesOf<P extends string>(options: AdminAppOptions<P>): RouteObject[] 
       HydrateFallback: () => null,
       children: [
         { path: "/login", lazy: lazy(loginPage ?? defaultLoginPage) },
+        ...Object.entries(publicPages).map(([path, load]) => ({ path, lazy: lazy(load) })),
         {
           element: (
             <RequireAuth>
-              <AppShell title={title} logo={logo} items={pages} onLogout={logout} />
+              <AppShell
+                title={title}
+                logo={logo}
+                items={options.pages}
+                slots={slots}
+                onLogout={logout}
+              />
             </RequireAuth>
           ),
           children: [
-            { index: true, element: <Navigate to={pages[0]?.path ?? "/login"} replace /> },
+            { index: true, element: <Home pages={pages} /> },
             ...pages.map(({ path, permission, load, children = {} }) => ({
               path,
               element: <RequirePermission permission={permission} />,

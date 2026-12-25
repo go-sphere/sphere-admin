@@ -1,4 +1,4 @@
-import { decodeJwt, type Grants, isAllowed, type Session, type SessionStore } from "@sphere/client";
+import { decodeJwt, type Session, type SessionStore } from "@sphere/client";
 import {
   createContext,
   Fragment,
@@ -31,16 +31,15 @@ interface AuthValue {
 
 const AuthContext = createContext<AuthValue | null>(null);
 
-export function AuthProvider(props: { store: SessionStore; grants: Grants; children: ReactNode }) {
-  const { store, grants, children } = props;
+export function AuthProvider({ store, children }: { store: SessionStore; children: ReactNode }) {
   const session = useSyncExternalStore(store.subscribe, store.get);
-  const value = useMemo<AuthValue>(() => {
-    const user = userOf(session);
-    return {
-      user,
-      can: (permission) => user !== null && isAllowed(grants, user.roles, permission),
-    };
-  }, [session, grants]);
+  const value = useMemo<AuthValue>(
+    () => ({
+      user: userOf(session),
+      can: (permission) => session?.permissions.includes(permission) ?? false,
+    }),
+    [session],
+  );
   return <AuthContext value={value}>{children}</AuthContext>;
 }
 
@@ -59,9 +58,10 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   return <Fragment key={user.id}>{children}</Fragment>;
 }
 
-/** A layout route that renders its child route only with permission. */
-export function RequirePermission({ permission }: { permission: string }) {
-  return useAuth().can(permission) ? <Outlet /> : <Forbidden />;
+/** A layout route that renders its child route only with permission, or with null for every user. */
+export function RequirePermission({ permission }: { permission: string | null }) {
+  const { can } = useAuth();
+  return permission === null || can(permission) ? <Outlet /> : <Forbidden />;
 }
 
 /** Renders children only with permission. */

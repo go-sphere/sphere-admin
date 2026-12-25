@@ -1,5 +1,4 @@
 import { Button } from "@sphere/ui/button";
-import { Spinner } from "@sphere/ui/spinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Inbox, type LucideIcon, Pencil, Plus, Trash2 } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
@@ -15,11 +14,13 @@ import { type DateRange, parseDateRange } from "./date-range";
 import { BackLink, QueryView, RowLink } from "./detail";
 import { DateRangeFilter, type Filters, SearchFilter, SelectFilter, useFilters } from "./filters";
 import { IconButton } from "./icon-button";
+import { messages } from "./locale";
 import type { Option } from "./options";
 import { listPath, loadAllPages, usePagedList } from "./pagination";
 import { type RowAction, RowActions } from "./row-actions";
 import { runAll } from "./run-all";
 import { useSort } from "./sort";
+import { Spinner } from "./spinner";
 import { EmptyState, NotFound } from "./status";
 import { Thumbnail } from "./thumbnail";
 
@@ -137,6 +138,8 @@ function useCrud<Row, F extends FilterMap, Values extends object, Output>(
   options: CrudOptions<Row, F, Values, Output>,
 ) {
   const { api, form, permissions = {}, record, name, removeNote } = options;
+  const t = messages();
+  const titleOf = (row: Row) => record.title(row) || t.untitled(name);
   const queryClient = useQueryClient();
   const { can } = useAuth();
   const allowed = (permission: string | undefined) => !permission || can(permission);
@@ -149,11 +152,15 @@ function useCrud<Row, F extends FilterMap, Values extends object, Output>(
     mayCreate: Boolean(api.create && form && allowed(permissions.create)),
     canUpdate: (row: Row) => Boolean(mayUpdate && canUpdate(row)),
     canRemove: (row: Row) => Boolean(mayRemove && canRemove(row)),
-    titleOf: (row: Row) => record.title(row) || `Untitled ${name}`,
+    titleOf,
     reload: () => queryClient.invalidateQueries({ queryKey: [options.key] }),
-    confirmRemove: (what: string): Confirmation => ({
-      title: `Delete ${what}?`,
-      description: removeNote ?? "This cannot be undone.",
+    confirmRemove: (row: Row): Confirmation => ({
+      title: t.confirmDelete(titleOf(row)),
+      description: removeNote ?? t.cannotBeUndone,
+    }),
+    confirmRemoveMany: (count: number): Confirmation => ({
+      title: t.confirmDeleteMany(count, name, options.title),
+      description: removeNote ?? t.cannotBeUndone,
     }),
   };
 }
@@ -162,6 +169,7 @@ function ListPage<Row, F extends FilterMap, Values extends object, Output>({
   options,
 }: PageProps<Row, F, Values, Output>) {
   const { api, record, title, name, rowActions, csv, filters: controls = {} as F } = options;
+  const t = messages();
   const crud = useCrud(options);
   const path = useResolvedPath(".").pathname;
   const pathOf = (row: Row) => `${path}/${encodeURIComponent(record.id(row) ?? "")}`;
@@ -195,7 +203,7 @@ function ListPage<Row, F extends FilterMap, Values extends object, Output>({
     <Button asChild>
       <Link to={`${path}/new`}>
         <Plus />
-        New {name}
+        {t.newRecord(name)}
       </Link>
     </Button>
   );
@@ -211,7 +219,7 @@ function ListPage<Row, F extends FilterMap, Values extends object, Output>({
             onClick={() => exportAll.mutate(csv)}
           >
             {exportAll.isPending ? <Spinner /> : <Download />}
-            Export
+            {t.export}
           </Button>
         )}
         {create}
@@ -236,7 +244,7 @@ function ListPage<Row, F extends FilterMap, Values extends object, Output>({
           ...(crud.mayUpdate || crud.mayRemove || rowActions
             ? [
                 {
-                  header: "Actions",
+                  header: t.actions,
                   className: "text-right text-muted-foreground",
                   cell: (row: Row) => (
                     <ActionsCell
@@ -255,7 +263,7 @@ function ListPage<Row, F extends FilterMap, Values extends object, Output>({
                       )}
                       remove={
                         crud.canRemove(row) && {
-                          confirm: crud.confirmRemove(crud.titleOf(row)),
+                          confirm: crud.confirmRemove(row),
                           run: () => remove([row]),
                         }
                       }
@@ -279,20 +287,18 @@ function ListPage<Row, F extends FilterMap, Values extends object, Output>({
                 <ConfirmButton
                   variant="ghost"
                   size="sm"
-                  {...crud.confirmRemove(
-                    rows.length === 1 ? `1 ${name}` : `${rows.length} ${title.toLowerCase()}`,
-                  )}
+                  {...crud.confirmRemoveMany(rows.length)}
                   onConfirm={() => remove(rows)}
                 >
                   <Trash2 />
-                  Delete
+                  {t.delete}
                 </ConfirmButton>
               )
             : undefined
         }
         selectable={crud.canRemove}
         empty={
-          <EmptyState icon={options.icon ?? Inbox} title={`No ${title.toLowerCase()} yet`}>
+          <EmptyState icon={options.icon ?? Inbox} title={t.noRecords(title)}>
             {create}
           </EmptyState>
         }
@@ -329,15 +335,16 @@ function ActionsCell(props: {
   remove: { confirm: Confirmation; run: () => Promise<unknown> } | false;
 }) {
   const { label, editTo, actions, remove } = props;
+  const t = messages();
   const more = actions.some(Boolean);
   return (
     <>
-      {editTo && <IconButton icon={Pencil} label={`Edit ${label}`} to={editTo} />}
+      {editTo && <IconButton icon={Pencil} label={t.edit(label)} to={editTo} />}
       {remove && !more && (
         <ConfirmButton
           variant="ghost"
           size="icon"
-          aria-label={`Delete ${label}`}
+          aria-label={t.deleteNamed(label)}
           {...remove.confirm}
           onConfirm={remove.run}
         >
@@ -349,7 +356,7 @@ function ActionsCell(props: {
           label={label}
           actions={[
             ...actions,
-            remove && { label: "Delete", icon: Trash2, destructive: true, ...remove },
+            remove && { label: t.delete, icon: Trash2, destructive: true, ...remove },
           ]}
         />
       )}
@@ -361,6 +368,7 @@ function NewPage<Row, F extends FilterMap, Values extends object, Output>({
   options,
 }: PageProps<Row, F, Values, Output>) {
   const { api, form, title, name } = options;
+  const t = messages();
   const crud = useCrud(options);
   const list = useResolvedPath("..").pathname;
   const navigate = useNavigate();
@@ -368,14 +376,14 @@ function NewPage<Row, F extends FilterMap, Values extends object, Output>({
   return (
     <>
       <BackLink to={list}>{title}</BackLink>
-      <PageHeader title={`New ${name}`} />
+      <PageHeader title={t.newRecord(name)} />
       <RecordForm
         options={form}
         cancelTo={list}
         onSave={async (output) => {
           await api.create?.(output);
           await navigate(listPath(list), { replace: true });
-          toast.success(`${capitalize(name)} created`);
+          toast.success(t.recordCreated(name));
           await crud.reload();
         }}
       />
@@ -387,6 +395,7 @@ function RecordPage<Row, F extends FilterMap, Values extends object, Output>({
   options,
 }: PageProps<Row, F, Values, Output>) {
   const { api, form, title, name, details } = options;
+  const t = messages();
   const crud = useCrud(options);
   const id = useParams().id ?? "";
   const list = useResolvedPath("..").pathname;
@@ -418,11 +427,11 @@ function RecordPage<Row, F extends FilterMap, Values extends object, Output>({
                 {crud.canRemove(row) && (
                   <ConfirmButton
                     variant="outline"
-                    {...crud.confirmRemove(crud.titleOf(row))}
+                    {...crud.confirmRemove(row)}
                     onConfirm={() => remove(row)}
                   >
                     <Trash2 />
-                    Delete
+                    {t.delete}
                   </ConfirmButton>
                 )}
               </PageHeader>
@@ -435,7 +444,7 @@ function RecordPage<Row, F extends FilterMap, Values extends object, Output>({
                     onSave={async (output) => {
                       await api.update?.(row, output);
                       await navigate(listPath(list), { replace: true });
-                      toast.success(`${capitalize(name)} saved`);
+                      toast.success(t.recordSaved(name));
                       await crud.reload();
                     }}
                   />
@@ -449,5 +458,3 @@ function RecordPage<Row, F extends FilterMap, Values extends object, Output>({
     </>
   );
 }
-
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

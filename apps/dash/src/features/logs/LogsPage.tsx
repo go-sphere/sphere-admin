@@ -1,4 +1,4 @@
-import { PageHeader, SearchFilter, Segmented, useFilters } from "@sphere/admin";
+import { localeTag, PageHeader, SearchFilter, Segmented, useFilters } from "@sphere/admin";
 import { Button } from "@sphere/ui/button";
 import { cn } from "@sphere/ui/utils";
 import { useMutation } from "@tanstack/react-query";
@@ -30,7 +30,7 @@ const rowColor: Record<string, string> = {
   error: "border-red-400 bg-red-400/15",
 };
 
-const clock = new Intl.DateTimeFormat(undefined, {
+const clock = new Intl.DateTimeFormat(localeTag(), {
   hour: "2-digit",
   minute: "2-digit",
   second: "2-digit",
@@ -38,7 +38,7 @@ const clock = new Intl.DateTimeFormat(undefined, {
   hourCycle: "h23",
 });
 
-const count = new Intl.NumberFormat();
+const count = new Intl.NumberFormat(localeTag());
 
 export function LogsPage() {
   // The filters live in the URL, so other pages can link to a filtered log.
