@@ -1,31 +1,9 @@
-import {
-  AppShell,
-  errorMessage,
-  type NavItem,
-  NotFound,
-  RequireAuth,
-  RequirePermission,
-  RouteError,
-} from "@sphere/admin";
+import type { AdminPage } from "@sphere/admin";
 import { Database, KeyRound, LayoutDashboard, ScrollText, Settings, Users } from "lucide-react";
-import type { ComponentType } from "react";
-import { createHashRouter, Navigate } from "react-router";
-import { toast } from "sonner";
 import type { Permission } from "./acl";
-import { logout } from "./api";
-import logo from "./assets/logo.webp";
-
-type Load = () => Promise<ComponentType>;
-
-interface PageRoute extends NavItem {
-  permission: Permission;
-  load: Load;
-  /** The pages below it by relative path. They share its permission and its menu entry. */
-  children?: Record<string, Load>;
-}
 
 /** Every page of the dashboard. A line here adds both the route and the menu entry; the first is home. */
-const pages: PageRoute[] = [
+export const pages: AdminPage<Permission>[] = [
   {
     path: "/overview",
     title: "Overview",
@@ -86,44 +64,3 @@ const pages: PageRoute[] = [
     },
   },
 ];
-
-function onLogout() {
-  logout().catch((error) => toast.error(`Could not log out: ${errorMessage(error)}`));
-}
-
-/** A hash router, because the Go server has no fallback to index.html for unknown paths. */
-export const router = createHashRouter([
-  {
-    errorElement: <RouteError />,
-    HydrateFallback: () => null,
-    children: [
-      {
-        path: "/login",
-        lazy: async () => ({ Component: (await import("./features/auth/LoginPage")).LoginPage }),
-      },
-      {
-        element: (
-          <RequireAuth>
-            <AppShell title="Sphere Dashboard" logo={logo} items={pages} onLogout={onLogout} />
-          </RequireAuth>
-        ),
-        children: [
-          { index: true, element: <Navigate to={pages[0]?.path ?? "/login"} replace /> },
-          ...pages.map(({ path, permission, load, children = {} }) => ({
-            path,
-            element: <RequirePermission permission={permission} />,
-            errorElement: <RouteError />,
-            children: [
-              { index: true, lazy: async () => ({ Component: await load() }) },
-              ...Object.entries(children).map(([child, loadChild]) => ({
-                path: child,
-                lazy: async () => ({ Component: await loadChild() }),
-              })),
-            ],
-          })),
-          { path: "*", element: <NotFound /> },
-        ],
-      },
-    ],
-  },
-]);

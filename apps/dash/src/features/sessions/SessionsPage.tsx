@@ -5,11 +5,11 @@ import {
   EmptyState,
   formatTime,
   PageHeader,
-  usePagination,
+  usePagedList,
 } from "@sphere/admin";
 import { decodeJwt, unwrap } from "@sphere/client";
 import { Badge } from "@sphere/ui/badge";
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Monitor, Smartphone } from "lucide-react";
 import { api, type EntpbAdminSession, logout, sessionStore } from "../../api";
 import { describeDevice } from "./device";
@@ -23,15 +23,9 @@ function currentSessionId(): number | undefined {
 /** The caller's own sessions. The API does not list those of other admins. */
 export function SessionsPage() {
   const queryClient = useQueryClient();
-  const pagination = usePagination();
-  const { page, pageSize } = pagination;
-  const query = useQuery({
-    queryKey: ["admin-sessions", page, pageSize],
-    queryFn: async () => {
-      const data = await unwrap(api.adminSessionListList({ page, page_size: pageSize }));
-      return { rows: data.admin_sessions ?? [], total: data.total_size ?? 0 };
-    },
-    placeholderData: keepPreviousData,
+  const list = usePagedList(["admin-sessions"], async (params) => {
+    const { admin_sessions, total_size } = await unwrap(api.adminSessionListList(params));
+    return { rows: admin_sessions, total: total_size };
   });
 
   async function revoke(id: number) {
@@ -107,10 +101,9 @@ export function SessionsPage() {
         description="Every token refresh ends a session and starts the next one."
       />
       <DataTable
-        query={query}
+        {...list}
         columns={columns}
         rowKey={(session) => session.id ?? 0}
-        pagination={pagination}
         empty={<EmptyState icon={KeyRound} title="No sessions" />}
       />
     </>

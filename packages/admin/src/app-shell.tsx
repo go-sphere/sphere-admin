@@ -12,6 +12,7 @@ import { ChevronsUpDown, LogOut, type LucideIcon, Menu } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { useAuth } from "./auth";
+import { AppTitle, usePageTitle } from "./title";
 
 export interface NavItem {
   path: string;
@@ -142,18 +143,21 @@ export function AppShell({ title, logo, items, onLogout }: ShellProps) {
       </header>
       {/* The key makes every page start at the top and with a state of its own. */}
       <main key={pathname} className="min-h-0 min-w-0 flex-1 overflow-auto p-4 md:p-8">
-        <Outlet />
+        <AppTitle value={title}>
+          <Outlet />
+        </AppTitle>
       </main>
     </div>
   );
 }
 
-/** A page's heading, with its main actions at the right. */
+/** A page's heading, with its main actions at the right. It also names the browser tab. */
 export function PageHeader(props: {
   title: string;
   description?: string;
   children?: React.ReactNode;
 }) {
+  usePageTitle(props.title);
   return (
     <div className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-4">
       <div className="mr-auto min-w-0">

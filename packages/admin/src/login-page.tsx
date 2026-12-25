@@ -1,14 +1,18 @@
-import { errorMessage } from "@sphere/admin";
 import { Button } from "@sphere/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@sphere/ui/field";
 import { Input } from "@sphere/ui/input";
 import { useActionState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { login } from "../../api";
-import logo from "../../assets/logo.webp";
+import { errorMessage } from "./query";
 
 /** Shown to everyone, also when logged in: redirecting from here could loop with RequireAuth. */
-export function LoginPage() {
+export function LoginPage(props: {
+  title: string;
+  /** The URL of a square image. */
+  logo: string;
+  login: (username: string, password: string) => Promise<void>;
+}) {
+  const { title, logo, login } = props;
   const navigate = useNavigate();
   const { state } = useLocation();
   const [error, submit, pending] = useActionState(async (_previous: string, form: FormData) => {
@@ -30,7 +34,7 @@ export function LoginPage() {
       <div className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm">
           <img src={logo} alt="" className="mb-6 size-14 lg:hidden" />
-          <h1 className="font-semibold text-2xl tracking-tight">Sphere Dashboard</h1>
+          <h1 className="font-semibold text-2xl tracking-tight">{title}</h1>
           <p className="mt-1 mb-8 text-muted-foreground text-sm">Log in with your admin account.</p>
           <form action={submit}>
             <FieldGroup className="gap-5">
@@ -67,7 +71,7 @@ export function LoginPage() {
   );
 }
 
-/** The sliders on the mascot's belly, drawn large. */
+/** Decoration: a panel of sliders. */
 function Sliders() {
   return (
     <svg

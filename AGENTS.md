@@ -17,21 +17,26 @@ A change is done when `pnpm check` and `pnpm build` pass.
 
 ## Add a feature
 
+`apps/dash/src/main.tsx` hands the title, the logo, the session, the permissions and the pages to
+`createAdminApp`, which owns login, guards, routing and messages. A feature never touches that.
+
 `features/admins` is the reference for a page with a list, a form and actions.
 
 1. After a proto change, run `make gen/dts` in the backend project, or `pnpm gen:api <Dash_swagger.json>`.
 2. Create `apps/dash/src/features/<name>/<Name>Page.tsx`.
-   - Read with `useQuery` and `await unwrap(api.xxx())`. For a list return `{ rows, total }` and pass the
-     query to `DataTable` with `usePagination` and an `EmptyState`.
+   - Read a list with `usePagedList` and spread the result into `DataTable`, with an `EmptyState`. Read
+     anything else with `useQuery`. Both call `await unwrap(api.xxx())`.
    - Write with `useMutation` and invalidate the list afterwards. A failed mutation shows a toast by
      itself.
    - Give a record its own pages: `/<name>/:id` shows it, `/<name>/:id/edit` and `/<name>/new` share one
      form. Build them from `QueryView`, `Panel`, `Facts`, `FormCard` and `FormSection`. More about a
      record becomes another `Panel` on its page.
-   - Hand the list's address on with `useListPath` and `state={{ list }}`, so that the way back keeps the
-     page number.
-   - Use `ConfirmButton` for anything destructive. That is the only dialog: details and forms are pages, which have
-     an address, survive a reload and have room to grow.
+   - `BackLink` and Cancel return to the page number the user came from. After a deletion do the same with
+     `navigate(listPath("/<name>"))`.
+   - `FormCard` asks before unsaved changes are lost. Pass it `saving`, and navigate inside `onSuccess`, so
+     that a finished save does not ask.
+   - Use `ConfirmButton` for anything destructive. Dialogs only ask for a confirmation: details and forms
+     are pages, which have an address, survive a reload and have room to grow.
 3. Add an entry to `pages` in `apps/dash/src/routes.tsx`. It makes both the route and the menu entry,
    under the heading `group`. Pages below it go in its `children`. The first entry is the page after login.
 4. For a new permission, extend `apps/dash/src/acl.ts` together with `initDefaultRolesACL` in the
@@ -60,8 +65,8 @@ A change is done when `pnpm check` and `pnpm build` pass.
 
 | Fact | What to do |
 |---|---|
-| `page` starts at 0; `page_size` defaults to 20, with a maximum of 500 | `usePagination` converts it |
-| Zero values are left out of responses: `0`, `""`, `false`, empty lists | Give them a default: `data.admins ?? []` |
+| `page` starts at 0; `page_size` defaults to 20, with a maximum of 500 | `usePagedList` converts it |
+| Zero values are left out of responses: `0`, `""`, `false`, empty lists | Give them a default: `admin.nickname || "—"`. `usePagedList` does it for lists |
 | Timestamps are Unix seconds, except `LogEntry.time` with `seconds` and `nanos` | `formatTime` |
 | Proto `bytes` are base64 text, but the generated type says `number[]` | See `features/key-values/value.ts` |
 | A `google.protobuf.Struct` is a plain object, but the generated type says `{ fields }` | See `features/logs/log-buffer.ts` |

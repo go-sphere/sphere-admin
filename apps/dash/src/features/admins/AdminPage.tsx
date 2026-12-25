@@ -3,11 +3,11 @@ import {
   ConfirmButton,
   Facts,
   formatTime,
+  listPath,
   PageHeader,
   Panel,
   QueryView,
   useAuth,
-  useListPath,
 } from "@sphere/admin";
 import { unwrap } from "@sphere/client";
 import { Badge } from "@sphere/ui/badge";
@@ -25,19 +25,18 @@ export function AdminPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const list = useListPath("/admins");
   const query = useAdmin(id);
 
   async function remove() {
     await unwrap(api.adminDeleteDelete(id));
     // Drops the cached lists, which still contain it, but not this page's query, which would reload.
     queryClient.removeQueries({ queryKey: ["admins"], type: "inactive" });
-    await navigate(list, { replace: true });
+    await navigate(listPath("/admins"), { replace: true });
   }
 
   return (
     <>
-      <BackLink to={list}>Admins</BackLink>
+      <BackLink to="/admins">Admins</BackLink>
       <QueryView query={query}>
         {(admin) => (
           <>
@@ -57,7 +56,7 @@ export function AdminPage() {
                     Delete
                   </ConfirmButton>
                   <Button asChild>
-                    <Link to={`/admins/${id}/edit`} state={{ list }}>
+                    <Link to={`/admins/${id}/edit`}>
                       <Pencil />
                       Edit
                     </Link>

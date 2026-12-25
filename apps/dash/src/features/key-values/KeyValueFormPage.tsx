@@ -1,4 +1,4 @@
-import { BackLink, FormCard, NotFound, PageHeader, QueryView, useListPath } from "@sphere/admin";
+import { BackLink, FormCard, NotFound, PageHeader, QueryView } from "@sphere/admin";
 import { unwrap } from "@sphere/client";
 import { Field, FieldGroup, FieldLabel } from "@sphere/ui/field";
 import { Input } from "@sphere/ui/input";
@@ -11,23 +11,21 @@ import { useKeyValue } from "./useKeyValue";
 import { decodeValue, encodeValue } from "./value";
 
 export function NewKeyValuePage() {
-  const list = useListPath("/key-values");
   return (
     <>
-      <BackLink to={list}>Key values</BackLink>
+      <BackLink to="/key-values">Key values</BackLink>
       <PageHeader title="New entry" />
-      <KeyValueForm cancelTo={list} />
+      <KeyValueForm cancelTo="/key-values" />
     </>
   );
 }
 
 export function EditKeyValuePage() {
   const id = Number(useParams().id);
-  const list = useListPath("/key-values");
   const query = useKeyValue(id);
   return (
     <>
-      <BackLink to={list}>Key values</BackLink>
+      <BackLink to="/key-values">Key values</BackLink>
       <QueryView query={query} fresh>
         {(entry) =>
           // Editing binary data as text would destroy it.
@@ -49,7 +47,6 @@ export function EditKeyValuePage() {
 function KeyValueForm({ entry, cancelTo }: { entry?: EntpbKeyValueStore; cancelTo: string }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const list = useListPath("/key-values");
   const save = useMutation({
     mutationFn: async (form: FormData) => {
       const fields = {
@@ -64,14 +61,14 @@ function KeyValueForm({ entry, cancelTo }: { entry?: EntpbKeyValueStore; cancelT
       return saved.key_value_store?.id;
     },
     onSuccess: async (id) => {
-      await navigate(`/key-values/${id}`, { replace: true, state: { list } });
+      await navigate(`/key-values/${id}`, { replace: true });
       toast.success("Entry saved");
       await queryClient.invalidateQueries({ queryKey: ["key-values"] });
     },
   });
 
   return (
-    <FormCard onSave={save.mutate} cancelTo={cancelTo} disabled={save.isPending}>
+    <FormCard onSave={save.mutate} cancelTo={cancelTo} saving={save.isPending}>
       <FieldGroup className="p-6">
         <Field>
           <FieldLabel htmlFor="key">Key</FieldLabel>

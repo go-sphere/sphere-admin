@@ -3,10 +3,10 @@ import {
   ConfirmButton,
   Facts,
   formatTime,
+  listPath,
   PageHeader,
   Panel,
   QueryView,
-  useListPath,
 } from "@sphere/admin";
 import { unwrap } from "@sphere/client";
 import { Badge } from "@sphere/ui/badge";
@@ -21,17 +21,16 @@ import { decodeValue, formatSize, viewValue } from "./value";
 
 export function KeyValuePage() {
   const id = Number(useParams().id);
-  const list = useListPath("/key-values");
   const query = useKeyValue(id);
   return (
     <>
-      <BackLink to={list}>Key values</BackLink>
-      <QueryView query={query}>{(entry) => <Entry id={id} entry={entry} list={list} />}</QueryView>
+      <BackLink to="/key-values">Key values</BackLink>
+      <QueryView query={query}>{(entry) => <Entry id={id} entry={entry} />}</QueryView>
     </>
   );
 }
 
-function Entry({ id, entry, list }: { id: number; entry: EntpbKeyValueStore; list: string }) {
+function Entry({ id, entry }: { id: number; entry: EntpbKeyValueStore }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { kind, size, text } = viewValue(entry.value);
@@ -40,7 +39,7 @@ function Entry({ id, entry, list }: { id: number; entry: EntpbKeyValueStore; lis
     await unwrap(api.keyValueStoreDeleteDelete(id));
     // Drops the cached lists, which still contain it, but not this page's query, which would reload.
     queryClient.removeQueries({ queryKey: ["key-values"], type: "inactive" });
-    await navigate(list, { replace: true });
+    await navigate(listPath("/key-values"), { replace: true });
   }
 
   async function copy() {
@@ -63,7 +62,7 @@ function Entry({ id, entry, list }: { id: number; entry: EntpbKeyValueStore; lis
         {/* Editing binary data as text would destroy it. */}
         {text !== null && (
           <Button asChild>
-            <Link to={`/key-values/${id}/edit`} state={{ list }}>
+            <Link to={`/key-values/${id}/edit`}>
               <Pencil />
               Edit
             </Link>

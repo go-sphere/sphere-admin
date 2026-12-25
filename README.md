@@ -32,15 +32,31 @@ SPHERE_API=http://127.0.0.1:9000 pnpm dev     # another backend
 apps/dash        The dashboard: routes, permissions, generated client, one directory per feature
 packages/client  Session, token refresh, errors, SSE and upload. No React
 packages/ui      shadcn/ui components and the theme
-packages/admin   Login guard, page frame, server-paged table, confirmation, stats and bar chart
+packages/admin   The application shell with login, menu and routing; lists, forms, stats and a bar chart
 ```
 
 Business code goes in `apps`. `packages` never import code generated from a project's proto files, so
 they can be copied between projects unchanged. [AGENTS.md](AGENTS.md) has the rules, the steps for a new
 feature, and what to know about the API.
 
-To make it yours, change the title in `apps/dash/src/routes.tsx`, `features/auth/LoginPage.tsx` and
-`index.html`, the logo in `apps/dash/src/assets`, and the colors in `packages/ui/src/theme.css`.
+To make it yours, change the title in `apps/dash/src/main.tsx`, the logo in `apps/dash/src/assets`, and the colors in `packages/ui/src/theme.css`.
+
+## The application shell
+
+`apps/dash/src/main.tsx` is all the wiring an app has:
+
+```tsx
+createAdminApp({
+  title: "Sphere Dashboard",
+  logo,
+  session: { store: sessionStore, login, logout },
+  grants,   // role → permissions, from acl.ts
+  pages,    // menu and routes, from routes.tsx
+}).mount("#root");
+```
+
+A second dashboard is another directory in `apps` with its own API client, permissions and pages. Pass
+`loginPage` to replace the login page, or build a different arrangement from the exported parts.
 
 ## Use with a backend project
 

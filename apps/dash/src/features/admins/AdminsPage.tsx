@@ -7,13 +7,12 @@ import {
   PageHeader,
   RowLink,
   useAuth,
-  useListPath,
-  usePagination,
+  usePagedList,
 } from "@sphere/admin";
 import { unwrap } from "@sphere/client";
 import { Badge } from "@sphere/ui/badge";
 import { Button } from "@sphere/ui/button";
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2, Users } from "lucide-react";
 import { Link } from "react-router";
 import { api, type EntpbAdmin } from "../../api";
@@ -22,17 +21,9 @@ import { AdminAvatar } from "./AdminAvatar";
 export function AdminsPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const pagination = usePagination();
-  const { page, pageSize } = pagination;
-  const list = useListPath("/admins");
-
-  const query = useQuery({
-    queryKey: ["admins", page, pageSize],
-    queryFn: async () => {
-      const data = await unwrap(api.adminListList({ page, page_size: pageSize }));
-      return { rows: data.admins ?? [], total: data.total_size ?? 0 };
-    },
-    placeholderData: keepPreviousData,
+  const list = usePagedList(["admins"], async (params) => {
+    const { admins, total_size } = await unwrap(api.adminListList(params));
+    return { rows: admins, total: total_size };
   });
 
   async function remove(id: number) {
@@ -48,9 +39,7 @@ export function AdminsPage() {
           <AdminAvatar admin={admin} className="size-9" />
           <div>
             <div>
-              <RowLink to={`/admins/${admin.id}`} state={{ list }}>
-                {admin.username}
-              </RowLink>
+              <RowLink to={`/admins/${admin.id}`}>{admin.username}</RowLink>
               {admin.id === user?.id && <span className="ml-2 text-muted-foreground">You</span>}
             </div>
             <div className="text-muted-foreground text-xs">{admin.nickname}</div>
@@ -81,11 +70,7 @@ export function AdminsPage() {
       cell: (admin) => (
         <>
           <Button asChild variant="ghost" size="icon">
-            <Link
-              to={`/admins/${admin.id}/edit`}
-              state={{ list }}
-              aria-label={`Edit ${admin.username}`}
-            >
+            <Link to={`/admins/${admin.id}/edit`} aria-label={`Edit ${admin.username}`}>
               <Pencil />
             </Link>
           </Button>
@@ -110,17 +95,16 @@ export function AdminsPage() {
     <>
       <PageHeader title="Admins" description="Accounts that can log in to this dashboard.">
         <Button asChild>
-          <Link to="/admins/new" state={{ list }}>
+          <Link to="/admins/new">
             <Plus />
             New admin
           </Link>
         </Button>
       </PageHeader>
       <DataTable
-        query={query}
+        {...list}
         columns={columns}
         rowKey={(admin) => admin.id ?? 0}
-        pagination={pagination}
         empty={<EmptyState icon={Users} title="No admins yet" />}
       />
     </>

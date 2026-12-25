@@ -1,12 +1,4 @@
-import {
-  BackLink,
-  FormCard,
-  FormSection,
-  PageHeader,
-  QueryView,
-  useAuth,
-  useListPath,
-} from "@sphere/admin";
+import { BackLink, FormCard, FormSection, PageHeader, QueryView, useAuth } from "@sphere/admin";
 import { unwrap, uploadFile } from "@sphere/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@sphere/ui/avatar";
 import { Button } from "@sphere/ui/button";
@@ -22,23 +14,21 @@ import { api, type EntpbAdmin, logout } from "../../api";
 import { useAdmin } from "./useAdmin";
 
 export function NewAdminPage() {
-  const list = useListPath("/admins");
   return (
     <>
-      <BackLink to={list}>Admins</BackLink>
+      <BackLink to="/admins">Admins</BackLink>
       <PageHeader title="New admin" description="The account can log in once it is saved." />
-      <AdminForm cancelTo={list} />
+      <AdminForm cancelTo="/admins" />
     </>
   );
 }
 
 export function EditAdminPage() {
   const id = Number(useParams().id);
-  const list = useListPath("/admins");
   const query = useAdmin(id);
   return (
     <>
-      <BackLink to={list}>Admins</BackLink>
+      <BackLink to="/admins">Admins</BackLink>
       <QueryView query={query} fresh>
         {(admin) => (
           <>
@@ -56,7 +46,6 @@ function AdminForm({ admin, cancelTo }: { admin?: EntpbAdmin; cancelTo: string }
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const list = useListPath("/admins");
   const isSelf = admin !== undefined && admin.id === user?.id;
   const [roles, setRoles] = useState(admin?.roles ?? []);
   const [avatar, setAvatar] = useState(admin?.avatar ?? "");
@@ -88,7 +77,7 @@ function AdminForm({ admin, cancelTo }: { admin?: EntpbAdmin; cancelTo: string }
       return { id: saved.admin?.id, mustLogIn: isSelf && password !== "" };
     },
     onSuccess: async ({ id, mustLogIn }) => {
-      await navigate(`/admins/${id}`, { replace: true, state: { list } });
+      await navigate(`/admins/${id}`, { replace: true });
       if (mustLogIn) {
         // The server ended every session of this account, this one included.
         toast.info("Password changed. Log in again.");
@@ -108,8 +97,8 @@ function AdminForm({ admin, cancelTo }: { admin?: EntpbAdmin; cancelTo: string }
     <FormCard
       onSave={save.mutate}
       cancelTo={cancelTo}
+      saving={save.isPending}
       disabled={
-        save.isPending ||
         upload.isPending ||
         // On update the server takes an empty list for "unchanged", so roles cannot be cleared.
         (roles.length === 0 && (admin?.roles?.length ?? 0) > 0)

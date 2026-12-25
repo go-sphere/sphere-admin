@@ -5,25 +5,16 @@ import { cn } from "@sphere/ui/utils";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { ArrowLeft, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
-import { Link, type LinkProps, useLocation } from "react-router";
+import { Link, type LinkProps } from "react-router";
+import { listPath } from "./pagination";
 import { errorMessage } from "./query";
 import { EmptyState, NotFound } from "./status";
 
-/**
- * The address of a list with the page number the user came from. The list and the pages below it hand
- * it on as `state={{ list }}` of their links; without that it is the list's first page.
- */
-export function useListPath(path: string): string {
-  const { pathname, search, state } = useLocation();
-  if (pathname === path) return path + search;
-  return typeof state?.list === "string" ? state.list : path;
-}
-
-/** Leads from a page to the list above it. */
+/** Leads from a page to the list above it, at the page number the user came from. */
 export function BackLink({ to, children }: { to: string; children: ReactNode }) {
   return (
     <Link
-      to={to}
+      to={listPath(to)}
       className="mb-3 inline-flex items-center gap-1.5 rounded-sm text-muted-foreground text-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
     >
       <ArrowLeft className="size-4" />

@@ -5,41 +5,27 @@ import {
   formatTime,
   PageHeader,
   RowLink,
-  useListPath,
-  usePagination,
+  usePagedList,
 } from "@sphere/admin";
 import { unwrap } from "@sphere/client";
 import { Badge } from "@sphere/ui/badge";
 import { Button } from "@sphere/ui/button";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Database, Plus } from "lucide-react";
 import { Link } from "react-router";
 import { api, type EntpbKeyValueStore } from "../../api";
 import { decodeValue, formatSize, viewValue } from "./value";
 
 export function KeyValuesPage() {
-  const pagination = usePagination();
-  const { page, pageSize } = pagination;
-  const list = useListPath("/key-values");
-
-  const query = useQuery({
-    queryKey: ["key-values", page, pageSize],
-    queryFn: async () => {
-      const data = await unwrap(api.keyValueStoreListList({ page, page_size: pageSize }));
-      return { rows: data.key_value_stores ?? [], total: data.total_size ?? 0 };
-    },
-    placeholderData: keepPreviousData,
+  const list = usePagedList(["key-values"], async (params) => {
+    const { key_value_stores, total_size } = await unwrap(api.keyValueStoreListList(params));
+    return { rows: key_value_stores, total: total_size };
   });
 
   const columns: Column<EntpbKeyValueStore>[] = [
     {
       header: "Key",
       cell: (entry) => (
-        <RowLink
-          to={`/key-values/${entry.id}`}
-          state={{ list }}
-          className="font-mono text-[0.8125rem]"
-        >
+        <RowLink to={`/key-values/${entry.id}`} className="font-mono text-[0.8125rem]">
           {entry.key}
         </RowLink>
       ),
@@ -69,7 +55,7 @@ export function KeyValuesPage() {
 
   const create = (
     <Button asChild>
-      <Link to="/key-values/new" state={{ list }}>
+      <Link to="/key-values/new">
         <Plus />
         New entry
       </Link>
@@ -79,13 +65,12 @@ export function KeyValuesPage() {
   return (
     <>
       <PageHeader title="Key values" description="Settings the application reads by key.">
-        {query.data?.total !== 0 && create}
+        {list.query.data?.total !== 0 && create}
       </PageHeader>
       <DataTable
-        query={query}
+        {...list}
         columns={columns}
         rowKey={(entry) => entry.id ?? 0}
-        pagination={pagination}
         empty={
           <EmptyState
             icon={Database}
