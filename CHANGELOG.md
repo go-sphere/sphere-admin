@@ -96,14 +96,19 @@ Users log in once more, because a stored session without permissions is not used
 - The build puts the libraries that every page needs into a file of their own, so that a new version of the
   app does not make browsers load them again. This needs the cache headers that the backend templates send
   from the same date.
+- The pager of a `DataTable` stays at the bottom of the screen while the list scrolls. Something of your own that
+  sticks there on the same page needs `bottom-[calc(4rem-var(--page-padding))]` to stand above it.
 
 ### Fixed
 
+- The buttons of a `PageHeader` stay together when there is no room for them beside the title.
 - The list of sessions marks the current one also after a refresh of the token.
 - A search no longer undoes the order or another filter that was chosen right after typing.
 
 ### Added
 
+- `compact` on `DataTable` and in `createCrud`: lower rows, for lists with one line of text per record.
+- `packages/ui/README.md` lists what differs from shadcn/ui.
 - `publicPages`: pages without a login.
 - Links to other websites in the menu: `href` instead of `path` in `pages`.
 - Folders in the menu: `{ title, icon, group, pages: […] }` in `pages`.

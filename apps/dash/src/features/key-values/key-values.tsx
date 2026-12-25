@@ -21,6 +21,7 @@ export const keyValues = createCrud({
   description: "Settings the application reads by key.",
   name: "entry",
   icon: Database,
+  compact: true,
   api: {
     list: async ({ page, page_size }) => {
       const { key_value_stores, total_size } = await unwrap(

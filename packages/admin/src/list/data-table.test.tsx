@@ -152,6 +152,13 @@ test("bulk actions get the checked rows of this page only", async () => {
   expect(onAct).toHaveBeenCalledExactlyOnceWith([21]);
 });
 
+test("the pages can be turned without scrolling to the end of the list", async () => {
+  await renderPage(<Items load={() => {}} />);
+  await expect.element(page.getByText("1–20 of 45")).toBeVisible();
+  expect(document.documentElement.scrollHeight).toBeGreaterThan(window.innerHeight);
+  await expect.element(page.getByRole("button", { name: "Next page" })).toBeInViewport();
+});
+
 test("the browser remembers which columns are shown", async () => {
   const { screen } = await renderPage(<Items load={() => {}} />);
   await expect.element(page.getByRole("columnheader", { name: "ID" })).not.toBeInTheDocument();

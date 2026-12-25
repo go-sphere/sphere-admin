@@ -76,6 +76,8 @@ export interface DataTableProps<T> {
   bulkActions?: (rows: T[]) => ReactNode;
   /** Whether a row can be checked. */
   selectable?: (row: T) => boolean;
+  /** Lower rows, for cells with one line of text and no picture. */
+  compact?: boolean;
 }
 
 /**
@@ -85,6 +87,7 @@ export interface DataTableProps<T> {
 export function DataTable<T>(props: DataTableProps<T>) {
   const { query, rowKey, pagination, empty, filters, toolbar, sort, bulkActions } = props;
   const { selectable = () => true } = props;
+  const cellClass = props.compact ? "h-12 px-5 py-1" : "h-16 px-5";
   const t = messages();
   const { data, error } = query;
   const { columns, menu } = useColumns(props.columns);
@@ -164,7 +167,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                       </TableCell>
                     )}
                     {columns.map((column) => (
-                      <TableCell key={column.header} className={cn("h-16 px-5", column.className)}>
+                      <TableCell key={column.header} className={cn(cellClass, column.className)}>
                         {column.cell(row)}
                       </TableCell>
                     ))}
@@ -174,7 +177,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                   <TableRow key={opacity} style={{ opacity }}>
                     {bulkActions && <TableCell />}
                     {columns.map((column) => (
-                      <TableCell key={column.header} className="h-16 px-5">
+                      <TableCell key={column.header} className={cellClass}>
                         <Skeleton className="h-4 w-24 max-w-full" />
                       </TableCell>
                     ))}
@@ -206,11 +209,15 @@ export function DataTable<T>(props: DataTableProps<T>) {
           {menu}
         </div>
       )}
-      <div className="overflow-hidden rounded-xl border bg-card shadow-xs">{table()}</div>
+      {/*
+        Clip, because the pager could not stick to the bottom of the screen inside overflow-hidden. Sticky
+        starts from the inside of the page's padding, which the offsets below take off again.
+      */}
+      <div className="overflow-clip rounded-xl border bg-card shadow-xs">{table()}</div>
       {selected.length > 0 && (
         <section
           aria-label={t.selectedActions}
-          className="sticky bottom-4 z-10 mx-auto mt-4 flex w-fit max-w-full flex-wrap items-center gap-2 rounded-xl border bg-popover py-2 pr-2 pl-4 shadow-lg"
+          className="sticky bottom-[calc(4rem-var(--page-padding,0px))] z-10 mx-auto mt-4 mb-12 flex w-fit max-w-full flex-wrap items-center gap-2 rounded-xl border bg-popover py-2 pr-2 pl-4 shadow-lg"
         >
           <span className="mr-2 text-sm tabular-nums">{t.selected(selected.length)}</span>
           {bulkActions?.(selected)}
@@ -316,7 +323,7 @@ function Pager(props: {
   });
   const first = page * pageSize;
   return (
-    <div className="flex h-12 items-center gap-1 border-t px-5 text-muted-foreground text-sm tabular-nums">
+    <div className="sticky bottom-[calc(-1*var(--page-padding,0px))] flex h-12 items-center gap-1 border-t bg-card px-5 text-muted-foreground text-sm tabular-nums">
       <span>
         {last === 0 ? t.total(total) : t.range(first + 1, Math.min(first + pageSize, total), total)}
       </span>

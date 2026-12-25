@@ -104,6 +104,8 @@ export interface CrudOptions<Row, F extends FilterMap, Values extends object, Ou
   csv?: CsvColumns<Row>;
   /** Lets the user reload the list every so often. */
   autoRefresh?: boolean;
+  /** Lower rows in the list, for records without a note or an image. */
+  compact?: boolean;
   /** More buttons beside "New". */
   headerActions?: ReactNode;
 }
@@ -303,6 +305,7 @@ function ListPage<Row, F extends FilterMap, Values extends object, Output>({
             : undefined
         }
         selectable={crud.canRemove}
+        compact={options.compact}
         empty={
           <EmptyState icon={options.icon ?? Inbox} title={t.noRecords(title)}>
             {create}

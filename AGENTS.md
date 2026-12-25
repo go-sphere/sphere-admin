@@ -11,7 +11,7 @@
   cleanly: use an option, a slot or a `locale`, or copy the part into `apps`. See `docs/UPGRADING.md`.
 - Never edit `apps/dash/src/api/generated.ts` or `apps/dash/swagger.json`; run `pnpm gen:api`.
 - `packages/ui/src/*.tsx` are shadcn/ui components with their imports adapted. Add one when a page needs
-  it, and keep changes to them small.
+  it, keep changes to them small, and list them in `packages/ui/README.md`.
 - Versions live in the catalog of `pnpm-workspace.yaml`, and pnpm refuses others. A package declares what it
   imports, also what only its tests import.
 - `packages/admin/src` has `shell` (login, permissions, menu, routing), `list`, `form`, `crud`, which is made of
@@ -123,6 +123,7 @@ leaves out is not offered: without `create` there is no "New", without `get` no 
 | `bulkRemove` | Checkboxes, to delete several records |
 | `csv` | An Export button for everything the filters let through |
 | `autoRefresh` | A menu to reload the list every so often |
+| `compact` | Lower rows, for records without a `note` or an `image` |
 | `headerActions` | More buttons beside "New" |
 | `description`, `icon`, `removeNote` | The line below the title, the picture of the empty list, what the deletion leads to |
 
@@ -173,6 +174,7 @@ All of them come from `@sphere/admin`.
 | `runAll` | Calls an API for one record on many, and says how many failed and why |
 | `usePagedList(…, { autoRefresh: true })` | A menu to reload the list every so often, for data that changes by itself |
 | `optional` on a column | A menu to show and hide columns |
+| `compact` | Lower rows, when no cell has a second line or a picture |
 | `RowActions`, `IconButton` | A menu for the actions of a row; icons with a tooltip for one or two that are used often |
 | `StatusBadge`, `statusOptions` | One `StatusMap` per enum gives the badge, the filter and the form options |
 | `SaveSwitch`, `TimeAgo`, `CopyButton` | A switch that saves at once; a relative time with the exact one as a tooltip |

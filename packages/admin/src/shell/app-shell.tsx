@@ -257,9 +257,13 @@ export function AppShell({ title, logo, items, slots = {}, onLogout }: ShellProp
       )}
       {/*
         The key makes every page start at the top and with a state of its own. Relative keeps visually hidden
-        inputs, which are absolute, from making the document taller than the screen.
+        inputs, which are absolute, from making the document taller than the screen. The scroll padding keeps
+        what gets the focus above the pager of a DataTable, which reads --page-padding to reach the edge.
       */}
-      <main key={pathname} className="relative min-h-0 min-w-0 flex-1 overflow-auto p-4 md:p-8">
+      <main
+        key={pathname}
+        className="relative min-h-0 min-w-0 flex-1 scroll-pb-16 overflow-auto p-(--page-padding) [--page-padding:--spacing(4)] md:[--page-padding:--spacing(8)]"
+      >
         <AppTitle value={title}>
           <Trail items={items}>
             <Content />
@@ -299,7 +303,7 @@ export function PageHeader(props: {
           <p className="mt-1 text-muted-foreground text-sm">{props.description}</p>
         )}
       </div>
-      {props.children}
+      <div className="flex flex-wrap items-center gap-2 empty:hidden">{props.children}</div>
     </div>
   );
 }

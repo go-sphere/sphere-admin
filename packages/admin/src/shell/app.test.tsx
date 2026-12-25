@@ -4,6 +4,8 @@ import { House } from "lucide-react";
 import { createContext, type ReactNode, useContext } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { DataTable } from "../list/data-table";
+import { usePagedList } from "../list/pagination";
 import { en } from "../locales/en";
 import { zhCN } from "../locales/zh-CN";
 import { type AdminAppOptions, createAdminApp } from "./app";
@@ -97,6 +99,43 @@ test("asks for a login and then goes to the page that was opened", async () => {
   await page.getByRole("button", { name: "Log in" }).click();
   await expect.element(heading("The page Orders")).toBeVisible();
 });
+
+test.each([390, 1280])(
+  "the pager of a long list ends the screen at %i px, and bulk actions leave it free",
+  async (width) => {
+    await page.viewport(width, 844);
+    function List() {
+      const list = usePagedList(["rows"], async () => ({
+        rows: Array.from({ length: 20 }, (_, id) => ({ id })),
+        total: 60,
+      }));
+      return (
+        <DataTable
+          {...list}
+          columns={[{ header: "ID", cell: ({ id }) => id }]}
+          rowKey={({ id }) => id}
+          bulkActions={() => "Act"}
+          empty=""
+        />
+      );
+    }
+    open("/list", [], { pages: [{ ...entry("/list", "List", null), load: async () => List }] });
+    const next = page.getByRole("button", { name: "Next page" });
+    await expect.element(next).toBeVisible();
+    const pager = () => next.element().closest(".sticky")?.getBoundingClientRect();
+    expect(pager()?.bottom).toBe(window.innerHeight);
+
+    await page.getByRole("checkbox", { name: "Select this row" }).first().click();
+    const actions = page.getByRole("region", { name: "Actions for the selected rows" });
+    await expect.element(actions).toBeVisible();
+    const gap = () => (pager()?.top ?? 0) - actions.element().getBoundingClientRect().bottom;
+    expect(gap()).toBeGreaterThan(0);
+    const main = page.getByRole("main").element();
+    main.scrollTo(0, main.scrollHeight);
+    const bar = actions.element().getBoundingClientRect();
+    expect(bar.top).toBeGreaterThan(pager()?.bottom ?? 0);
+  },
+);
 
 test("shows a public page without a login and without the menu", async () => {
   open("/terms", null, { publicPages: { "/terms": async () => () => <h1>Terms</h1> } });
