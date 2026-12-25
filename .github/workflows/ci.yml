@@ -1,0 +1,27 @@
+name: CI
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The client is committed. A diff means swagger.json or the generator changed without it.
+      - name: Check generated client
+        run: pnpm gen:api && git diff --exit-code
+      - run: pnpm check
+      - run: pnpm build

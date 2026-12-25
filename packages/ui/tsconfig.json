@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": [],
+    "paths": {
+      "@sphere/ui": ["./src"],
+      "@sphere/ui/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}

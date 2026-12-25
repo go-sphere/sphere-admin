@@ -1,0 +1,96 @@
+import { errorMessage } from "@sphere/admin";
+import { Button } from "@sphere/ui/button";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@sphere/ui/field";
+import { Input } from "@sphere/ui/input";
+import { useActionState } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { login } from "../../api";
+import logo from "../../assets/logo.webp";
+
+/** Shown to everyone, also when logged in: redirecting from here could loop with RequireAuth. */
+export function LoginPage() {
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const [error, submit, pending] = useActionState(async (_previous: string, form: FormData) => {
+    try {
+      await login(String(form.get("username")), String(form.get("password")));
+    } catch (cause) {
+      return errorMessage(cause);
+    }
+    navigate(state?.from ?? "/", { replace: true });
+    return "";
+  }, "");
+
+  return (
+    <main className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="relative hidden overflow-hidden bg-sidebar lg:block">
+        <Sliders />
+        <img src={logo} alt="" className="absolute top-12 left-12 size-20" />
+      </div>
+      <div className="flex items-center justify-center p-6">
+        <div className="w-full max-w-sm">
+          <img src={logo} alt="" className="mb-6 size-14 lg:hidden" />
+          <h1 className="font-semibold text-2xl tracking-tight">Sphere Dashboard</h1>
+          <p className="mt-1 mb-8 text-muted-foreground text-sm">Log in with your admin account.</p>
+          <form action={submit}>
+            <FieldGroup className="gap-5">
+              <Field>
+                <FieldLabel htmlFor="username">Username</FieldLabel>
+                <Input
+                  id="username"
+                  name="username"
+                  autoComplete="username"
+                  className="h-10 bg-card"
+                  required
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  className="h-10 bg-card"
+                  required
+                />
+              </Field>
+              {error && <FieldError>{error}</FieldError>}
+              <Button type="submit" size="lg" disabled={pending}>
+                {pending ? "Logging in…" : "Log in"}
+              </Button>
+            </FieldGroup>
+          </form>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+/** The sliders on the mascot's belly, drawn large. */
+function Sliders() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 600 900"
+      preserveAspectRatio="xMinYMax slice"
+      className="absolute inset-0 size-full stroke-sidebar-accent"
+      strokeWidth="22"
+      strokeLinecap="round"
+    >
+      {[
+        [330, 470],
+        [420, 300],
+        [510, 390],
+        [600, 180],
+        [690, 330],
+        [780, 240],
+      ].map(([y = 0, x = 0]) => (
+        <g key={y}>
+          <path d={`M-20 ${y}H${x}`} />
+          <circle cx={x} cy={y} r="24" className="fill-sidebar-foreground" />
+        </g>
+      ))}
+    </svg>
+  );
+}
