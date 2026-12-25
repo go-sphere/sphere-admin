@@ -148,9 +148,9 @@ createAdminApp({
 ```
 
 It brings the menu, which can be reduced to icons, the way back above every page below it, a page search (⌘K or
-Ctrl+K), the theme choice, the login page and the permission checks. When the server ends a session, a dialog
-asks for a new login and the page keeps what was typed. When a new build has been deployed, open tabs offer
-to reload.
+Ctrl+K), the theme choice, a line at the top while a page loads, the login page and the permission checks. When
+the server ends a session, a dialog asks for a new login and the page keeps what was typed. When a new build has
+been deployed, open tabs offer to reload.
 
 What only your project needs goes in as an option. `apps/playground/src/main.tsx` uses most of them:
 

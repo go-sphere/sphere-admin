@@ -9,8 +9,9 @@ import {
 import { useNavigate } from "react-router";
 import { messages } from "../locale";
 import type { NavItem } from "./nav";
+import { themeOptions, useTheme } from "./theme";
 
-/** Finds a page by its name. AppShell loads it when it is first opened. */
+/** Finds a page by its name, and changes the theme. AppShell loads it when it is first opened. */
 export function CommandMenu(props: {
   items: readonly NavItem[];
   open: boolean;
@@ -18,6 +19,7 @@ export function CommandMenu(props: {
 }) {
   const { items, open, onOpenChange } = props;
   const navigate = useNavigate();
+  const { setTheme } = useTheme();
   const t = messages();
   const entries = items.flatMap((item) => {
     const { icon, group } = item;
@@ -58,6 +60,21 @@ export function CommandMenu(props: {
             })}
           </CommandGroup>
         ))}
+        <CommandGroup heading={t.theme}>
+          {themeOptions().map(({ value, label, icon: Icon }) => (
+            <CommandItem
+              key={value}
+              value={`${t.theme} ${label}`}
+              onSelect={() => {
+                onOpenChange(false);
+                setTheme(value);
+              }}
+            >
+              <Icon />
+              {label}
+            </CommandItem>
+          ))}
+        </CommandGroup>
       </CommandList>
     </CommandDialog>
   );

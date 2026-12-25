@@ -41,6 +41,7 @@ export const zhCN: Locale = {
 
     // The frame around the pages
     navigation: "导航",
+    skipToPage: "跳到页面内容",
     breadcrumb: "当前位置",
     collapseMenu: "收起菜单",
     expandMenu: "展开菜单",

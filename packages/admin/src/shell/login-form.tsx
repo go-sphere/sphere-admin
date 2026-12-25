@@ -4,6 +4,7 @@ import { Input } from "@sphere/ui/input";
 import { type ReactNode, useActionState, useId } from "react";
 import { messages } from "../locale";
 import { errorMessage } from "../parts/error-message";
+import { PasswordInput } from "../parts/password-input";
 
 export type Login = (username: string, password: string) => Promise<void>;
 
@@ -49,10 +50,9 @@ export function LoginForm(props: {
         </Field>
         <Field>
           <FieldLabel htmlFor={`${id}-password`}>{t.password}</FieldLabel>
-          <Input
+          <PasswordInput
             id={`${id}-password`}
             name="password"
-            type="password"
             autoComplete="current-password"
             className="h-10 bg-card"
             required

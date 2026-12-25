@@ -1,4 +1,6 @@
+import { type LucideIcon, Monitor, Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { messages } from "../locale";
 
 export type Theme = "system" | "light" | "dark";
 
@@ -22,6 +24,16 @@ function setTheme(theme: Theme) {
   else localStorage.setItem(KEY, theme);
   applyTheme();
   for (const listener of listeners) listener();
+}
+
+/** What the user can choose from. */
+export function themeOptions(): { value: Theme; label: string; icon: LucideIcon }[] {
+  const t = messages();
+  return [
+    { value: "system", label: t.themeSystem, icon: Monitor },
+    { value: "light", label: t.themeLight, icon: Sun },
+    { value: "dark", label: t.themeDark, icon: Moon },
+  ];
 }
 
 function subscribe(listener: () => void) {

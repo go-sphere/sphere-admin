@@ -25,12 +25,13 @@ import { Switch } from "@sphere/ui/switch";
 import { Textarea } from "@sphere/ui/textarea";
 import { cn } from "@sphere/ui/utils";
 import { createFormHookContexts } from "@tanstack/react-form";
-import { Eye, EyeOff, Plus, Trash2 } from "lucide-react";
-import { type ComponentProps, type ReactNode, useId, useState } from "react";
+import { Plus, Trash2 } from "lucide-react";
+import { type ComponentProps, type ReactNode, useId } from "react";
 import { messages } from "../locale";
 import { Combobox, MultiCombobox, type OptionSource } from "../parts/combobox";
 import { DatePicker } from "../parts/date-picker";
 import type { Option } from "../parts/options";
+import { PasswordInput } from "../parts/password-input";
 import { TagsInput } from "../parts/tags-input";
 import { formatJson } from "./json";
 
@@ -131,29 +132,15 @@ export function TextField({
 /** A string that is hidden until the user asks to see it. */
 export function PasswordField({ label, description, wide, ...input }: FieldProps & InputProps) {
   const { field, value, control, ...state } = useField<string>({ description });
-  const [visible, setVisible] = useState(false);
   return (
     <Frame {...{ label, description, wide }} state={{ ...state, id: control.id }}>
-      <InputGroup>
-        <InputGroupInput
-          autoComplete="new-password"
-          {...input}
-          {...control}
-          type={visible ? "text" : "password"}
-          value={value}
-          onChange={(event) => field.handleChange(event.target.value)}
-        />
-        <InputGroupAddon align="inline-end">
-          <InputGroupButton
-            size="icon-xs"
-            aria-label={messages().showPassword}
-            aria-pressed={visible}
-            onClick={() => setVisible(!visible)}
-          >
-            {visible ? <EyeOff /> : <Eye />}
-          </InputGroupButton>
-        </InputGroupAddon>
-      </InputGroup>
+      <PasswordInput
+        autoComplete="new-password"
+        {...input}
+        {...control}
+        value={value}
+        onChange={(event) => field.handleChange(event.target.value)}
+      />
     </Frame>
   );
 }

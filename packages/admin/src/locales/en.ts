@@ -40,6 +40,7 @@ export const en = {
 
     // The frame around the pages
     navigation: "Navigation",
+    skipToPage: "Skip to the page",
     breadcrumb: "Breadcrumb",
     collapseMenu: "Collapse menu",
     expandMenu: "Expand menu",

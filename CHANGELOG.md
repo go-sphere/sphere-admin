@@ -107,6 +107,10 @@ Users log in once more, because a stored session without permissions is not used
 
 ### Added
 
+- A line at the top of the screen while the next page loads.
+- The page search changes the theme, the login page can show the password, and the keyboard can skip the menu. A
+  `locale` of your own needs the text `skipToPage`. Tests that look for the label "Password" on the login page now
+  find the button "Show password" as well, unless they ask for an exact match.
 - `compact` on `DataTable` and in `createCrud`: lower rows, for lists with one line of text per record.
 - `packages/ui/README.md` lists what differs from shadcn/ui.
 - `publicPages`: pages without a login.

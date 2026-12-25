@@ -95,7 +95,7 @@ test("says so when there is no page for the user", async () => {
 test("asks for a login and then goes to the page that was opened", async () => {
   open("/orders", null);
   await page.getByLabelText("Username").fill("ann");
-  await page.getByLabelText("Password").fill("secret");
+  await page.getByLabelText("Password", { exact: true }).fill("secret");
   await page.getByRole("button", { name: "Log in" }).click();
   await expect.element(heading("The page Orders")).toBeVisible();
 });
@@ -240,7 +240,7 @@ describe("a session that the server ended", () => {
 
   async function logIn(username: string) {
     await dialog.getByLabelText("Username").fill(username);
-    await dialog.getByLabelText("Password").fill("secret");
+    await dialog.getByLabelText("Password", { exact: true }).fill("secret");
     await dialog.getByRole("button", { name: "Log in" }).click();
     await expect.element(dialog).not.toBeInTheDocument();
   }
@@ -248,7 +248,7 @@ describe("a session that the server ended", () => {
   test("asks for a login over the page, which keeps what was typed", async () => {
     await typeAndEnd();
     await expect.element(dialog.getByLabelText("Username")).toHaveValue("ann");
-    await expect.element(dialog.getByLabelText("Password")).toHaveFocus();
+    await expect.element(dialog.getByLabelText("Password", { exact: true })).toHaveFocus();
     await userEvent.keyboard("{Escape}");
     await logIn("ann");
     await expect.element(note).toHaveValue("half a sentence");
@@ -322,6 +322,51 @@ describe("the menu", () => {
     await page.getByRole("option", { name: "My account" }).click();
     await expect.element(heading("The page My account")).toBeVisible();
   });
+});
+
+test("shows that a page is on its way when it takes a moment", async () => {
+  let arrive = () => {};
+  const slow = new Promise<void>((resolve) => {
+    arrive = resolve;
+  });
+  const load = async () => {
+    await slow;
+    return () => <h1>The page Slow</h1>;
+  };
+  open("/help", [], {
+    pages: [entry("/help", "Help", null), { ...entry("/slow", "Slow", null), load }],
+  });
+  const progress = page.getByRole("progressbar", { name: "Loading" });
+  await expect.element(heading("The page Help")).toBeVisible();
+  await expect.element(progress).not.toBeInTheDocument();
+  await link("Slow").click();
+  await expect.element(progress).toBeVisible();
+  arrive();
+  await expect.element(heading("The page Slow")).toBeVisible();
+  await expect.element(progress).not.toBeInTheDocument();
+});
+
+test("lets the keyboard skip the menu", async () => {
+  open("/help", []);
+  await expect.element(heading("The page Help")).toBeVisible();
+  await userEvent.tab();
+  const skip = page.getByRole("button", { name: "Skip to the page" });
+  await expect.element(skip).toHaveFocus();
+  await expect.element(skip).toBeInViewport();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByRole("main")).toHaveFocus();
+  expect(location.hash).toBe("#/help");
+});
+
+test("changes the theme from the page search", async () => {
+  open("/help", []);
+  await page.getByRole("button", { name: /Go to/ }).click();
+  await userEvent.keyboard("dark");
+  await page.getByRole("option", { name: "Dark" }).click();
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  await page.getByRole("button", { name: /Go to/ }).click();
+  await page.getByRole("option", { name: "Like the system" }).click();
+  expect(document.documentElement.dataset.theme).toBeUndefined();
 });
 
 test("shows the way to a page below a menu entry, with the filters of its list", async () => {

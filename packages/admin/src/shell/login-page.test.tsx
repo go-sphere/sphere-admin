@@ -9,9 +9,13 @@ test("keeps the username and clears the password when the login is refused", asy
   });
   const { router } = await renderPage(<LoginPage title="Test" logo="" login={login} />);
   const username = page.getByLabelText("Username");
-  const password = page.getByLabelText("Password");
+  const password = page.getByLabelText("Password", { exact: true });
   await username.fill("admin");
   await password.fill("wrong");
+  await expect.element(password).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect.element(password).toHaveAttribute("type", "text");
+  await expect.element(password).toHaveValue("wrong");
   await page.getByRole("button", { name: "Log in" }).click();
   await expect.element(page.getByText("invalid username or password")).toBeVisible();
   await expect.element(password).toHaveValue("");

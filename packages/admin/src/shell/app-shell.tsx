@@ -13,13 +13,21 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@sphere/ui/sheet";
 import { cn } from "@sphere/ui/utils";
 import { ChevronsUpDown, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
-import { type ComponentType, lazy, type ReactNode, Suspense, useEffect, useState } from "react";
-import { Outlet, useLocation } from "react-router";
+import {
+  type ComponentType,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { Outlet, useLocation, useNavigation } from "react-router";
 import { messages } from "../locale";
 import { LoadFailed, PageSkeleton } from "../parts/detail";
 import { useAuth, useAuthState } from "./auth";
 import { inMenu, Nav, type NavItem, SideButton, useVisibleItems } from "./nav";
-import { type Theme, useTheme } from "./theme";
+import { type Theme, themeOptions, useTheme } from "./theme";
 import { AppTitle, usePageTitle } from "./title";
 import { type Crumb, PageCrumbs, Trail } from "./trail";
 
@@ -83,11 +91,6 @@ function Account(props: {
   const { user } = useAuth();
   const { theme, setTheme } = useTheme();
   const t = messages();
-  const themes: { value: Theme; label: string }[] = [
-    { value: "system", label: t.themeSystem },
-    { value: "light", label: t.themeLight },
-    { value: "dark", label: t.themeDark },
-  ];
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -127,7 +130,7 @@ function Account(props: {
         )}
         <DropdownMenuLabel className="text-muted-foreground text-xs">{t.theme}</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={theme} onValueChange={(value) => setTheme(value as Theme)}>
-          {themes.map(({ value, label }) => (
+          {themeOptions().map(({ value, label }) => (
             <DropdownMenuRadioItem key={value} value={value}>
               {label}
             </DropdownMenuRadioItem>
@@ -163,6 +166,20 @@ function useCommandMenu() {
   return { open, setOpen, used };
 }
 
+/** A line at the top while the next page loads. It waits a moment, so that a fast one does not flash. */
+function Progress() {
+  const { state } = useNavigation();
+  if (state === "idle") return null;
+  return (
+    <div
+      role="progressbar"
+      aria-label={messages().loading}
+      // It slows down on the way and never arrives, because nobody knows how long the page takes.
+      className="fixed inset-x-0 top-0 z-50 h-0.75 origin-left scale-x-90 bg-sidebar-primary transition-transform delay-150 duration-[8s] ease-out starting:scale-x-0"
+    />
+  );
+}
+
 /** The frame around every page: navigation at the side, in a sheet on narrow screens. */
 export function AppShell({ title, logo, items, slots = {}, onLogout }: ShellProps) {
   const { AccountMenu, Sidebar, Tools } = slots;
@@ -173,8 +190,17 @@ export function AppShell({ title, logo, items, slots = {}, onLogout }: ShellProp
   const menu = inMenu(visible);
   const { collapsed, toggle } = useCollapsed();
   const command = useCommandMenu();
+  const main = useRef<HTMLElement>(null);
   return (
     <div className="flex h-dvh flex-col md:flex-row">
+      <Progress />
+      {/* For the keyboard: out of sight until it has the focus. Not a link, since the hash is the address. */}
+      <Button
+        className="fixed top-3 left-3 z-50 -translate-y-20 focus:translate-y-0"
+        onClick={() => main.current?.focus()}
+      >
+        {t.skipToPage}
+      </Button>
       <aside
         className={cn(
           "hidden shrink-0 flex-col gap-6 bg-sidebar p-3 text-sidebar-foreground md:flex",
@@ -262,7 +288,9 @@ export function AppShell({ title, logo, items, slots = {}, onLogout }: ShellProp
       */}
       <main
         key={pathname}
-        className="relative min-h-0 min-w-0 flex-1 scroll-pb-16 overflow-auto p-(--page-padding) [--page-padding:--spacing(4)] md:[--page-padding:--spacing(8)]"
+        ref={main}
+        tabIndex={-1}
+        className="relative min-h-0 min-w-0 flex-1 scroll-pb-16 overflow-auto p-(--page-padding) outline-none [--page-padding:--spacing(4)] md:[--page-padding:--spacing(8)]"
       >
         <AppTitle value={title}>
           <Trail items={items}>
