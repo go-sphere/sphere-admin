@@ -10,9 +10,26 @@ Vite, in a pnpm workspace. The usual list with a form comes from one definition;
 React that calls the generated API client and puts ready-made parts together. Both use the same parts, so a
 page can move from one to the other.
 
-## Start
+## Start a project
 
-Needs Node 24 or newer and pnpm, and Chrome for the component tests. Run the Go server first (`make run` in the backend project).
+Clone this repository and keep its history. `-o template` leaves the name `origin` for your own repository:
+
+```sh
+git clone -o template https://github.com/go-sphere/sphere-dashboard my-dashboard
+cd my-dashboard
+git remote add origin <your repository>
+git push -u origin master
+```
+
+With the history, a newer version of the template is a `git merge`. Tools that copy only the files, such as
+`npx degit` or the button "Use this template" on GitHub, leave it out.
+[docs/UPGRADING.md](docs/UPGRADING.md#start-a-project) explains why that matters, and what to do if you want to use
+them anyway.
+
+## Run it
+
+Needs Node 24 or newer and pnpm, and Chrome for the component tests. Run the Go server first (`make run` in the
+backend project).
 
 ```sh
 pnpm install
@@ -213,9 +230,8 @@ The styles need a browser from 2024 or later (Chrome 123, Firefox 124, Safari 17
 
 ## Take over a newer version
 
-Clone this repository for a new project and keep its history. A newer version is then a `git merge`.
-[docs/UPGRADING.md](docs/UPGRADING.md) has the steps, also for a project that was copied without the
-history, and [CHANGELOG.md](CHANGELOG.md) says what changed.
+A newer version is a `git merge` for a project that [kept the history](#start-a-project).
+[docs/UPGRADING.md](docs/UPGRADING.md) has the steps, also for a project that was copied without it, and [CHANGELOG.md](CHANGELOG.md) says what changed.
 
 ## License
 

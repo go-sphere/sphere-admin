@@ -6,12 +6,25 @@ both did. A coding agent can do it with the skill `.agents/skills/upgrade-templa
 
 ## Start a project
 
+[Clone the repository](../README.md#start-a-project) with `git clone -o template`. The steps below use that name for
+the template's repository.
+
+Why a clone and not a copy: to merge, Git compares your version and the new one with the last version that both
+have in common. A clone has that version in its history. A copy does not, so Git cannot tell your changes from
+those of the template, and every file that differs becomes a conflict. The price is that `git log` of
+your project begins with the commits of the template.
+
+`npx degit go-sphere/sphere-dashboard my-dashboard` and the button "Use this template" on GitHub make such copies.
+They are the simpler choice for a project that will never take over a newer version. If it might, write down the
+commit you copied:
+
 ```sh
-git clone -o template https://github.com/go-sphere/sphere-dashboard my-dashboard
-cd my-dashboard
-git remote add origin <your repository>
-git push -u origin master
+git ls-remote https://github.com/go-sphere/sphere-dashboard master
 ```
+
+and connect the project after its first commit, as in
+[A project without the history](#a-project-without-the-history). That brings the template's commits into the log as
+well, so in the end it is the same as a clone with one more step.
 
 ## Keep merges small
 
