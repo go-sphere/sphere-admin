@@ -1,11 +1,10 @@
-import { BackLink, FormCard, NotFound, PageHeader, QueryView } from "@sphere/admin";
+import { BackLink, FormCard, NotFound, PageHeader, QueryView, useAdminForm } from "@sphere/admin";
 import { unwrap } from "@sphere/client";
-import { Field, FieldGroup, FieldLabel } from "@sphere/ui/field";
-import { Input } from "@sphere/ui/input";
-import { Textarea } from "@sphere/ui/textarea";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { FieldGroup } from "@sphere/ui/field";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
+import { z } from "zod";
 import { api, type EntpbKeyValueStore } from "../../api";
 import { useKeyValue } from "./useKeyValue";
 import { decodeValue, encodeValue } from "./value";
@@ -43,47 +42,41 @@ export function EditKeyValuePage() {
   );
 }
 
+const schema = z.object({ key: z.string().min(1, "Enter a key"), value: z.string() });
+
 /** Creates an entry, or edits the given one, and shows it afterwards. */
 function KeyValueForm({ entry, cancelTo }: { entry?: EntpbKeyValueStore; cancelTo: string }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const save = useMutation({
-    mutationFn: async (form: FormData) => {
-      const fields = {
-        key: String(form.get("key")),
-        value: encodeValue(String(form.get("value"))),
-      };
+  const form = useAdminForm({
+    defaultValues: { key: entry?.key ?? "", value: decodeValue(entry?.value) ?? "" },
+    schema,
+    onSave: async ({ key, value }) => {
+      const fields = { key, value: encodeValue(value) };
       const saved = entry
         ? await unwrap(
             api.keyValueStoreUpdateCreate({ key_value_store: { ...fields, id: entry.id } }),
           )
         : await unwrap(api.keyValueStoreCreateCreate({ key_value_store: fields }));
-      return saved.key_value_store?.id;
-    },
-    onSuccess: async (id) => {
-      await navigate(`/key-values/${id}`, { replace: true });
+      await navigate(`/key-values/${saved.key_value_store?.id}`, { replace: true });
       toast.success("Entry saved");
       await queryClient.invalidateQueries({ queryKey: ["key-values"] });
     },
   });
 
   return (
-    <FormCard onSave={save.mutate} cancelTo={cancelTo} saving={save.isPending}>
+    <FormCard form={form} cancelTo={cancelTo}>
       <FieldGroup className="p-6">
-        <Field>
-          <FieldLabel htmlFor="key">Key</FieldLabel>
-          <Input id="key" name="key" autoComplete="off" defaultValue={entry?.key} required />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="value">Value</FieldLabel>
-          <Textarea
-            id="value"
-            name="value"
-            className="max-h-[60vh] min-h-72 font-mono text-[0.8125rem]"
-            spellCheck={false}
-            defaultValue={decodeValue(entry?.value) ?? ""}
-          />
-        </Field>
+        <form.AppField name="key">{(field) => <field.TextField label="Key" />}</form.AppField>
+        <form.AppField name="value">
+          {(field) => (
+            <field.TextareaField
+              label="Value"
+              className="max-h-[60vh] min-h-72 font-mono text-[0.8125rem]"
+              spellCheck={false}
+            />
+          )}
+        </form.AppField>
       </FieldGroup>
     </FormCard>
   );

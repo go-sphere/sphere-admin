@@ -1,15 +1,18 @@
-import { BackLink, FormCard, FormSection, PageHeader, QueryView, useAuth } from "@sphere/admin";
+import {
+  BackLink,
+  FieldGrid,
+  FormCard,
+  FormSection,
+  PageHeader,
+  QueryView,
+  useAdminForm,
+  useAuth,
+} from "@sphere/admin";
 import { unwrap, uploadFile } from "@sphere/client";
-import { Avatar, AvatarFallback, AvatarImage } from "@sphere/ui/avatar";
-import { Button } from "@sphere/ui/button";
-import { Checkbox } from "@sphere/ui/checkbox";
-import { Field, FieldDescription, FieldGroup, FieldLabel, FieldTitle } from "@sphere/ui/field";
-import { Input } from "@sphere/ui/input";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ImageUp } from "lucide-react";
-import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
+import { z } from "zod";
 import { api, type EntpbAdmin, logout } from "../../api";
 import { useAdmin } from "./useAdmin";
 
@@ -41,44 +44,52 @@ export function EditAdminPage() {
   );
 }
 
+async function uploadAvatar(file: File): Promise<string> {
+  return uploadFile(await unwrap(api.uploadTokenCreate({ filename: file.name })), file);
+}
+
+const adminSchema = z.object({
+  username: z.string().trim().min(1, "Enter a username"),
+  nickname: z.string().trim(),
+  avatar: z.string(),
+  roles: z.array(z.string()),
+});
+const newPassword = z.string().min(8, "At least 8 characters");
+const newAdminSchema = adminSchema.extend({ password: newPassword });
+const editAdminSchema = adminSchema.extend({ password: newPassword.or(z.literal("")) });
+
 /** Creates an admin, or edits the given one, and shows it afterwards. */
 function AdminForm({ admin, cancelTo }: { admin?: EntpbAdmin; cancelTo: string }) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const isSelf = admin !== undefined && admin.id === user?.id;
-  const [roles, setRoles] = useState(admin?.roles ?? []);
-  const [avatar, setAvatar] = useState(admin?.avatar ?? "");
 
   const roleOptions = useQuery({
     queryKey: ["admin-roles"],
     queryFn: async () => (await unwrap(api.adminRoleListList())).roles ?? [],
   });
 
-  const upload = useMutation({
-    mutationFn: async (file: File) =>
-      uploadFile(await unwrap(api.uploadTokenCreate({ filename: file.name })), file),
-    onSuccess: setAvatar,
-  });
-
-  const save = useMutation({
-    mutationFn: async (form: FormData) => {
-      const password = String(form.get("password"));
-      const fields = {
-        username: String(form.get("username")),
-        nickname: String(form.get("nickname")),
-        password,
-        avatar,
-        roles,
-      };
+  // On update the server takes an empty list for "unchanged", so roles cannot be cleared.
+  const hadRoles = (admin?.roles?.length ?? 0) > 0;
+  const form = useAdminForm({
+    defaultValues: {
+      username: admin?.username ?? "",
+      nickname: admin?.nickname ?? "",
+      password: "",
+      avatar: admin?.avatar ?? "",
+      roles: admin?.roles ?? [],
+    },
+    schema: (admin ? editAdminSchema : newAdminSchema).refine(
+      ({ roles }) => roles.length > 0 || !hadRoles,
+      { path: ["roles"], message: "An admin keeps at least one role" },
+    ),
+    onSave: async (fields) => {
       const saved = admin
         ? await unwrap(api.adminUpdateCreate({ admin: { ...fields, id: admin.id } }))
         : await unwrap(api.adminCreateCreate({ admin: fields }));
-      return { id: saved.admin?.id, mustLogIn: isSelf && password !== "" };
-    },
-    onSuccess: async ({ id, mustLogIn }) => {
-      await navigate(`/admins/${id}`, { replace: true });
-      if (mustLogIn) {
+      await navigate(`/admins/${saved.admin?.id}`, { replace: true });
+      if (isSelf && fields.password) {
         // The server ended every session of this account, this one included.
         toast.info("Password changed. Log in again.");
         await logout();
@@ -89,117 +100,54 @@ function AdminForm({ admin, cancelTo }: { admin?: EntpbAdmin; cancelTo: string }
     },
   });
 
-  function toggleRole(role: string, checked: boolean) {
-    setRoles((current) => (checked ? [...current, role] : current.filter((item) => item !== role)));
-  }
-
   return (
-    <FormCard
-      onSave={save.mutate}
-      cancelTo={cancelTo}
-      saving={save.isPending}
-      disabled={
-        upload.isPending ||
-        // On update the server takes an empty list for "unchanged", so roles cannot be cleared.
-        (roles.length === 0 && (admin?.roles?.length ?? 0) > 0)
-      }
-    >
+    <FormCard form={form} cancelTo={cancelTo}>
       <FormSection title="Profile" description="How the account appears to other admins.">
-        <FieldGroup className="xl:grid xl:grid-cols-2 xl:items-start">
-          <Field>
-            <FieldLabel htmlFor="avatar">Avatar</FieldLabel>
-            <div className="flex items-center gap-4">
-              <Avatar className="size-14">
-                <AvatarImage src={avatar} alt="" />
-                <AvatarFallback className="bg-secondary text-secondary-foreground">
-                  <ImageUp className="size-5" />
-                </AvatarFallback>
-              </Avatar>
-              <input
-                id="avatar"
-                type="file"
-                accept="image/*"
-                className="peer sr-only"
-                disabled={upload.isPending}
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (file) upload.mutate(file);
-                }}
-              />
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="peer-focus-visible:border-ring peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50"
-              >
-                <label htmlFor="avatar">{upload.isPending ? "Uploading…" : "Choose image"}</label>
-              </Button>
-            </div>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="nickname">Nickname</FieldLabel>
-            <Input
-              id="nickname"
-              name="nickname"
-              autoComplete="off"
-              defaultValue={admin?.nickname}
-            />
-          </Field>
-        </FieldGroup>
+        <FieldGrid>
+          <form.AppField name="avatar">
+            {(field) => <field.ImageField label="Avatar" upload={uploadAvatar} />}
+          </form.AppField>
+          <form.AppField name="nickname">
+            {(field) => <field.TextField label="Nickname" />}
+          </form.AppField>
+        </FieldGrid>
       </FormSection>
       <FormSection
         title="Login"
         description={admin && "A new password ends all sessions of the account."}
       >
-        <FieldGroup className="xl:grid xl:grid-cols-2 xl:items-start">
-          <Field>
-            <FieldLabel htmlFor="username">Username</FieldLabel>
-            <Input
-              id="username"
-              name="username"
-              autoComplete="off"
-              defaultValue={admin?.username}
-              required
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="password">Password</FieldLabel>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              minLength={8}
-              required={!admin}
-            />
-            {admin && <FieldDescription>Leave it empty to keep the password.</FieldDescription>}
-          </Field>
-        </FieldGroup>
+        <FieldGrid>
+          <form.AppField name="username">
+            {(field) => <field.TextField label="Username" />}
+          </form.AppField>
+          <form.AppField name="password">
+            {(field) => (
+              <field.PasswordField
+                label="Password"
+                description={admin && "Leave it empty to keep the password."}
+              />
+            )}
+          </form.AppField>
+        </FieldGrid>
       </FormSection>
       <FormSection
-        title="Roles"
+        title="Access"
         description={
           isSelf
             ? "Another admin has to change your roles."
             : "Without a role the account can log in but not open any page."
         }
       >
-        <div className="grid gap-3 sm:grid-cols-2 xl:gap-x-7">
-          {roleOptions.data?.map((role) => (
-            <FieldLabel key={role} htmlFor={`role-${role}`}>
-              <Field orientation="horizontal" data-disabled={isSelf}>
-                <Checkbox
-                  id={`role-${role}`}
-                  checked={roles.includes(role)}
-                  // The server ignores a change of the caller's own roles.
-                  disabled={isSelf}
-                  onCheckedChange={(checked) => toggleRole(role, checked === true)}
-                />
-                <FieldTitle>{role}</FieldTitle>
-              </Field>
-            </FieldLabel>
-          ))}
-        </div>
+        <form.AppField name="roles">
+          {(field) => (
+            <field.CheckboxesField
+              label="Roles"
+              options={(roleOptions.data ?? []).map((role) => ({ value: role, label: role }))}
+              // The server ignores a change of the caller's own roles.
+              disabled={isSelf}
+            />
+          )}
+        </form.AppField>
       </FormSection>
     </FormCard>
   );

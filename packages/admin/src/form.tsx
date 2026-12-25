@@ -8,44 +8,84 @@ import {
   AlertDialogTitle,
 } from "@sphere/ui/alert-dialog";
 import { Button } from "@sphere/ui/button";
-import { type ReactNode, useRef } from "react";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@sphere/ui/dialog";
+import { FieldGroup } from "@sphere/ui/field";
+import { Spinner } from "@sphere/ui/spinner";
+import { cn } from "@sphere/ui/utils";
+import { type AnyFormApi, useSelector } from "@tanstack/react-form";
+import { useIsMutating } from "@tanstack/react-query";
+import { type ComponentProps, type FormEvent, type ReactNode, useRef } from "react";
 import { Link, useBeforeUnload, useBlocker } from "react-router";
+import { UPLOAD_KEY } from "./fields";
 import { listPath } from "./pagination";
+
+/** Saves the form, or goes to the first field that is wrong. The promise says whether it was saved. */
+async function submit(form: AnyFormApi, event: FormEvent<HTMLFormElement>): Promise<boolean> {
+  event.preventDefault();
+  // A dialog's form is a child of the page's form for React, though not in the document.
+  event.stopPropagation();
+  const element = event.currentTarget;
+  try {
+    await form.handleSubmit();
+  } catch {
+    // useAdminForm has shown the error.
+    return false;
+  }
+  if (form.state.isValid) return form.state.isSubmitSuccessful;
+  requestAnimationFrame(() => {
+    element.querySelector<HTMLElement>("[aria-invalid=true]:not([role=radiogroup])")?.focus();
+  });
+  return false;
+}
+
+function SaveButton({ form, children }: { form: AnyFormApi; children: ReactNode }) {
+  const saving = useSelector(form.store, (state) => state.isSubmitting);
+  const uploading = useIsMutating({ mutationKey: UPLOAD_KEY }) > 0;
+  return (
+    <Button type="submit" disabled={saving || uploading}>
+      {saving && <Spinner />}
+      {children}
+    </Button>
+  );
+}
 
 /**
  * The form of a page: a card with its sections, and Cancel and Save below them. Leaving the page with
  * unsaved changes asks first; Cancel does not. The router allows one such form per page.
  */
 export function FormCard(props: {
-  onSave: (form: FormData) => void;
-  /** Whether a save is running, until the page has moved on. It turns Save off. */
-  saving: boolean;
-  /** Turns Save off for another reason, such as a field without native validation. */
-  disabled?: boolean;
+  /** From useAdminForm. */
+  form: AnyFormApi;
   /** Where Cancel leads. A list opens at the page number the user came from. */
   cancelTo: string;
   children: ReactNode;
 }) {
-  const { onSave, saving, disabled = false, cancelTo, children } = props;
-  const changed = useRef(false);
+  const { form, cancelTo, children } = props;
+  const cancelled = useRef(false);
+  // While it saves, onSave may move on to another page.
+  const hasChanges = () =>
+    !form.state.isDefaultValue && !form.state.isSubmitting && !cancelled.current;
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      changed.current && !saving && currentLocation.pathname !== nextLocation.pathname,
+      hasChanges() && currentLocation.pathname !== nextLocation.pathname,
   );
   useBeforeUnload((event) => {
-    if (changed.current) event.preventDefault();
+    if (hasChanges()) event.preventDefault();
   });
 
   return (
     <form
+      noValidate
       className="divide-y rounded-xl border bg-card shadow-xs"
-      onChange={() => {
-        changed.current = true;
-      }}
-      onSubmit={(event) => {
-        event.preventDefault();
-        onSave(new FormData(event.currentTarget));
-      }}
+      onSubmit={(event) => submit(form, event)}
     >
       {children}
       <div className="flex justify-end gap-2 px-6 py-4">
@@ -54,15 +94,13 @@ export function FormCard(props: {
             to={listPath(cancelTo)}
             replace
             onClick={() => {
-              changed.current = false;
+              cancelled.current = true;
             }}
           >
             Cancel
           </Link>
         </Button>
-        <Button type="submit" disabled={saving || disabled}>
-          Save
-        </Button>
+        <SaveButton form={form}>Save</SaveButton>
       </div>
       <AlertDialog
         open={blocker.state === "blocked"}
@@ -97,5 +135,67 @@ export function FormSection(props: { title: string; description?: string; childr
       </div>
       <div>{props.children}</div>
     </section>
+  );
+}
+
+/** Fields in two columns on a wide screen. A field with `wide` takes both. */
+export function FieldGrid({ className, ...props }: ComponentProps<typeof FieldGroup>) {
+  return (
+    <FieldGroup
+      className={cn("grid grid-cols-1 items-start xl:grid-cols-2", className)}
+      {...props}
+    />
+  );
+}
+
+/**
+ * A question with one to three fields, such as the reason for a rejection. It closes when onSave is
+ * done and forgets what was typed. A form for a record is a page with a FormCard.
+ */
+export function FormDialog(props: {
+  /** From useAdminForm. */
+  form: AnyFormApi;
+  title: string;
+  description: string;
+  submitLabel: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  children: ReactNode;
+}) {
+  const { form, title, description, submitLabel, open, onOpenChange, children } = props;
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (form.state.isSubmitting) return;
+        if (!next) form.reset();
+        onOpenChange(next);
+      }}
+    >
+      <DialogContent>
+        <form
+          noValidate
+          onSubmit={async (event) => {
+            if (!(await submit(form, event))) return;
+            form.reset();
+            onOpenChange(false);
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+            <DialogDescription>{description}</DialogDescription>
+          </DialogHeader>
+          <FieldGroup className="py-6">{children}</FieldGroup>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="outline">
+                Cancel
+              </Button>
+            </DialogClose>
+            <SaveButton form={form}>{submitLabel}</SaveButton>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

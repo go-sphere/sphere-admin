@@ -1,5 +1,6 @@
 import type { Grants, SessionStore } from "@sphere/client";
 import { Toaster } from "@sphere/ui/sonner";
+import { TooltipProvider } from "@sphere/ui/tooltip";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { type ComponentType, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -9,6 +10,7 @@ import { AppShell, type NavItem } from "./app-shell";
 import { AuthProvider, RequireAuth, RequirePermission } from "./auth";
 import { createQueryClient, errorMessage } from "./query";
 import { NotFound, RouteError } from "./status";
+import { applyTheme, useTheme } from "./theme";
 
 /** Imports a page when it is first opened. */
 export type LoadPage = () => Promise<ComponentType>;
@@ -53,18 +55,25 @@ export function createAdminApp<P extends string>(options: AdminAppOptions<P>) {
       const root = document.querySelector(selector);
       if (!root) throw new Error(`There is no element ${selector} to mount the app in`);
       document.title = options.title;
+      applyTheme();
       createRoot(root).render(
         <StrictMode>
           <QueryClientProvider client={queryClient}>
             <AuthProvider store={options.session.store} grants={options.grants}>
-              <RouterProvider router={router} />
-              <Toaster position="top-center" />
+              <TooltipProvider delayDuration={300}>
+                <RouterProvider router={router} />
+              </TooltipProvider>
+              <Messages />
             </AuthProvider>
           </QueryClientProvider>
         </StrictMode>,
       );
     },
   };
+}
+
+function Messages() {
+  return <Toaster position="top-center" theme={useTheme().theme} />;
 }
 
 const lazy = (load: LoadPage) => async () => ({ Component: await load() });

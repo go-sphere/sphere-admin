@@ -1,73 +1,65 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Dark mode follows the system, so it needs no script and no stored setting. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/*
+ * Dark mode follows the system unless the user picks a theme, which sets data-theme on the root element.
+ * color-scheme decides which half of light-dark() counts, also for scroll bars and native controls.
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
 
 :root {
   color-scheme: light dark;
-  /* The page behind the cards. --background is the surface of dialogs, buttons and inputs. */
-  --canvas: oklch(0.972 0.006 240);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.25 0.04 248);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.25 0.04 248);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.25 0.04 248);
-  --primary: oklch(0.51 0.115 240);
-  --primary-foreground: oklch(0.99 0.004 240);
-  --secondary: oklch(0.945 0.024 236);
-  --secondary-foreground: oklch(0.39 0.09 244);
-  --muted: oklch(0.965 0.008 240);
-  --muted-foreground: oklch(0.51 0.03 246);
-  --accent: oklch(0.955 0.014 238);
-  --accent-foreground: oklch(0.29 0.06 248);
-  --destructive: oklch(0.55 0.2 25);
-  --success: oklch(0.5 0.11 160);
-  --warning: oklch(0.56 0.13 62);
-  /* Healthy data in charts. Problems use --warning and --destructive, which stand out against it. */
-  --chart: oklch(0.79 0.085 234);
-  --border: oklch(0.915 0.01 242);
-  --input: oklch(0.84 0.016 242);
-  --ring: oklch(0.62 0.12 236);
-  --radius: 0.625rem;
-  /* Navy in both themes. The log viewer uses it too. */
-  --sidebar: oklch(0.285 0.066 248);
-  --sidebar-foreground: oklch(0.95 0.012 236);
-  --sidebar-muted: oklch(0.76 0.04 240);
-  --sidebar-accent: oklch(0.37 0.08 247);
-  --sidebar-primary: oklch(0.74 0.12 232);
-  --sidebar-border: oklch(0.38 0.06 248);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --canvas: oklch(0.175 0.022 250);
-    --background: oklch(0.22 0.027 250);
-    --foreground: oklch(0.95 0.008 240);
-    --card: oklch(0.22 0.027 250);
-    --card-foreground: oklch(0.95 0.008 240);
-    --popover: oklch(0.25 0.03 250);
-    --popover-foreground: oklch(0.95 0.008 240);
-    --primary: oklch(0.74 0.115 234);
-    --primary-foreground: oklch(0.21 0.05 248);
-    --secondary: oklch(0.32 0.05 246);
-    --secondary-foreground: oklch(0.88 0.05 234);
-    --muted: oklch(0.265 0.028 250);
-    --muted-foreground: oklch(0.72 0.025 242);
-    --accent: oklch(0.3 0.035 249);
-    --accent-foreground: oklch(0.96 0.008 240);
-    --destructive: oklch(0.7 0.17 22);
-    --success: oklch(0.77 0.13 160);
-    --warning: oklch(0.8 0.14 78);
-    --chart: oklch(0.47 0.09 240);
-    --border: oklch(0.32 0.028 249);
-    --input: oklch(0.42 0.035 248);
-    --ring: oklch(0.66 0.11 236);
-    --sidebar: oklch(0.225 0.045 250);
-    --sidebar-accent: oklch(0.32 0.062 248);
-    --sidebar-border: oklch(0.32 0.045 249);
-  }
+/* The value in the light theme, then the one in the dark theme. One value serves both. */
+:root {
+  /* The page behind the cards. --background is the surface of dialogs, buttons and inputs. */
+  --canvas: light-dark(oklch(0.972 0.006 240), oklch(0.175 0.022 250));
+  --background: light-dark(oklch(1 0 0), oklch(0.22 0.027 250));
+  --foreground: light-dark(oklch(0.25 0.04 248), oklch(0.95 0.008 240));
+  --card: light-dark(oklch(1 0 0), oklch(0.22 0.027 250));
+  --card-foreground: light-dark(oklch(0.25 0.04 248), oklch(0.95 0.008 240));
+  --popover: light-dark(oklch(1 0 0), oklch(0.25 0.03 250));
+  --popover-foreground: light-dark(oklch(0.25 0.04 248), oklch(0.95 0.008 240));
+  --primary: light-dark(oklch(0.51 0.115 240), oklch(0.74 0.115 234));
+  --primary-foreground: light-dark(oklch(0.99 0.004 240), oklch(0.21 0.05 248));
+  --secondary: light-dark(oklch(0.945 0.024 236), oklch(0.32 0.05 246));
+  --secondary-foreground: light-dark(oklch(0.39 0.09 244), oklch(0.88 0.05 234));
+  --muted: light-dark(oklch(0.965 0.008 240), oklch(0.265 0.028 250));
+  --muted-foreground: light-dark(oklch(0.51 0.03 246), oklch(0.72 0.025 242));
+  --accent: light-dark(oklch(0.955 0.014 238), oklch(0.3 0.035 249));
+  --accent-foreground: light-dark(oklch(0.29 0.06 248), oklch(0.96 0.008 240));
+  --destructive: light-dark(oklch(0.55 0.2 25), oklch(0.7 0.17 22));
+  --success: light-dark(oklch(0.5 0.11 160), oklch(0.77 0.13 160));
+  --warning: light-dark(oklch(0.56 0.13 62), oklch(0.8 0.14 78));
+  /* Healthy data in charts. Problems use --warning and --destructive, which stand out against it. */
+  --chart: light-dark(oklch(0.79 0.085 234), oklch(0.47 0.09 240));
+  --border: light-dark(oklch(0.915 0.01 242), oklch(0.32 0.028 249));
+  --input: light-dark(oklch(0.84 0.016 242), oklch(0.42 0.035 248));
+  --ring: light-dark(oklch(0.62 0.12 236), oklch(0.66 0.11 236));
+  --radius: 0.625rem;
+  /* Navy in both themes. The log viewer uses it too. */
+  --sidebar: light-dark(oklch(0.285 0.066 248), oklch(0.225 0.045 250));
+  --sidebar-foreground: oklch(0.95 0.012 236);
+  --sidebar-muted: oklch(0.76 0.04 240);
+  --sidebar-accent: light-dark(oklch(0.37 0.08 247), oklch(0.32 0.062 248));
+  --sidebar-primary: oklch(0.74 0.12 232);
+  --sidebar-border: light-dark(oklch(0.38 0.06 248), oklch(0.32 0.045 249));
 }
 
 @theme inline {

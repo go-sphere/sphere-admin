@@ -5,13 +5,14 @@ A small admin dashboard template for projects created from
 with token refresh, permissions, admins with avatar upload, sessions, key values, live logs over SSE,
 cache reset, and an overview of the traffic drawn from those logs.
 
-React, React Router, TanStack Query, Tailwind and shadcn/ui on Vite, in a pnpm workspace. There is no
-state library, form library, or CRUD framework on top: a page is plain React that calls the generated
-API client, which keeps it easy to read and change for people and coding agents alike.
+React with the React Compiler, React Router, TanStack Query and Form, Zod, Tailwind and shadcn/ui on Vite,
+in a pnpm workspace. There is no CRUD framework that builds pages from a configuration: a page is plain
+React that calls the generated API client and puts ready-made parts together, which keeps it easy to read
+and change for people and coding agents alike.
 
 ## Start
 
-Needs Node 24 or newer and pnpm. Run the Go server first (`make run` in the backend project).
+Needs Node 24 or newer and pnpm, and Chrome for the component tests. Run the Go server first (`make run` in the backend project).
 
 ```sh
 pnpm install
@@ -32,7 +33,7 @@ SPHERE_API=http://127.0.0.1:9000 pnpm dev     # another backend
 apps/dash        The dashboard: routes, permissions, generated client, one directory per feature
 packages/client  Session, token refresh, errors, SSE and upload. No React
 packages/ui      shadcn/ui components and the theme
-packages/admin   The application shell with login, menu and routing; lists, forms, stats and a bar chart
+packages/admin   The application shell with login, menu and routing; lists, forms and other everyday parts
 ```
 
 Business code goes in `apps`. `packages` never import code generated from a project's proto files, so
@@ -40,6 +41,20 @@ they can be copied between projects unchanged. [AGENTS.md](AGENTS.md) has the ru
 feature, and what to know about the API.
 
 To make it yours, change the title in `apps/dash/src/main.tsx`, the logo in `apps/dash/src/assets`, and the colors in `packages/ui/src/theme.css`.
+
+## Ready-made parts
+
+`pnpm dev` has an Examples page in the menu, with pretend data and the code in
+`apps/dash/src/features/examples`. Production builds leave it out. It shows
+
+- lists with search, select and date filters, sorting, column choice, bulk actions, row menus and CSV
+  export, all kept in the URL where a link should keep them;
+- forms with a Zod schema and fields for text, passwords, numbers, choices, options from the server,
+  dates, tags, images and repeated rows, which warn before unsaved changes are lost;
+- status badges, switches that save at once, copy buttons, tabs, and dialogs that ask for a reason.
+
+[AGENTS.md](AGENTS.md#ready-made-parts) lists them all. Delete the directory and its entry in
+`routes.tsx` when you no longer need it.
 
 ## The application shell
 
@@ -54,6 +69,8 @@ createAdminApp({
   pages,    // menu and routes, from routes.tsx
 }).mount("#root");
 ```
+
+It brings the menu, a page search (⌘K or Ctrl+K), the theme choice, the login page and the permission checks.
 
 A second dashboard is another directory in `apps` with its own API client, permissions and pages. Pass
 `loginPage` to replace the login page, or build a different arrangement from the exported parts.
@@ -79,6 +96,9 @@ dashboard is opened from; the generated config allows `http://localhost:*` only.
 `sphere-telegram-layout` has no log service. For a backend made from it, delete
 `features/logs`, `features/overview`, which reads the same log, and their two entries in `routes.tsx`
 before you run `make gen/dts`. Both paths are under `apps/dash/src`.
+
+The styles need a browser from 2024 or later (Chrome 123, Firefox 120, Safari 17.5), because the theme
+uses `light-dark()`.
 
 ## License
 

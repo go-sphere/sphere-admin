@@ -1,5 +1,6 @@
 import {
   BackLink,
+  CodeBlock,
   ConfirmButton,
   Facts,
   formatTime,
@@ -12,9 +13,8 @@ import { unwrap } from "@sphere/client";
 import { Badge } from "@sphere/ui/badge";
 import { Button } from "@sphere/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
-import { Copy, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
-import { toast } from "sonner";
 import { api, type EntpbKeyValueStore } from "../../api";
 import { useKeyValue } from "./useKeyValue";
 import { decodeValue, formatSize, viewValue } from "./value";
@@ -42,11 +42,6 @@ function Entry({ id, entry }: { id: number; entry: EntpbKeyValueStore }) {
     await navigate(listPath("/key-values"), { replace: true });
   }
 
-  async function copy() {
-    await navigator.clipboard.writeText(decodeValue(entry.value) ?? "");
-    toast.success("Value copied");
-  }
-
   return (
     <>
       <PageHeader title={entry.key ?? ""}>
@@ -70,28 +65,14 @@ function Entry({ id, entry }: { id: number; entry: EntpbKeyValueStore }) {
         )}
       </PageHeader>
       <div className="grid grid-cols-1 gap-4">
-        <Panel
-          title="Value"
-          aside={
-            // Browsers offer the clipboard over HTTPS and on localhost only.
-            text !== null &&
-            navigator.clipboard && (
-              <Button variant="ghost" size="sm" onClick={copy}>
-                <Copy />
-                Copy
-              </Button>
-            )
-          }
-        >
-          <div className="mt-2 rounded-b-xl border-t bg-muted/60 p-5">
-            {text === null ? (
-              <p className="text-muted-foreground text-sm">Binary data cannot be shown as text.</p>
-            ) : (
-              <pre className="whitespace-pre-wrap break-all font-mono text-[0.8125rem] leading-relaxed">
-                {text || <span className="text-muted-foreground">(empty)</span>}
-              </pre>
-            )}
-          </div>
+        <Panel title="Value">
+          {text === null ? (
+            <p className="px-5 pt-1 pb-5 text-muted-foreground text-sm">
+              Binary data cannot be shown as text.
+            </p>
+          ) : (
+            <CodeBlock text={text} copy={decodeValue(entry.value) ?? ""} />
+          )}
         </Panel>
         <Panel title="Entry">
           <Facts

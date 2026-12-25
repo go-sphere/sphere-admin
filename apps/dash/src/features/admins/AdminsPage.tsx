@@ -4,6 +4,7 @@ import {
   DataTable,
   EmptyState,
   formatTime,
+  IconButton,
   PageHeader,
   RowLink,
   useAuth,
@@ -69,11 +70,11 @@ export function AdminsPage() {
       className: "text-right text-muted-foreground",
       cell: (admin) => (
         <>
-          <Button asChild variant="ghost" size="icon">
-            <Link to={`/admins/${admin.id}/edit`} aria-label={`Edit ${admin.username}`}>
-              <Pencil />
-            </Link>
-          </Button>
+          <IconButton
+            icon={Pencil}
+            label={`Edit ${admin.username}`}
+            to={`/admins/${admin.id}/edit`}
+          />
           <ConfirmButton
             variant="ghost"
             size="icon"

@@ -4,15 +4,22 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@sphere/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@sphere/ui/sheet";
 import { cn } from "@sphere/ui/utils";
-import { ChevronsUpDown, LogOut, type LucideIcon, Menu } from "lucide-react";
-import { useState } from "react";
+import { ChevronsUpDown, LogOut, type LucideIcon, Menu, Search } from "lucide-react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { useAuth } from "./auth";
+import { type Theme, useTheme } from "./theme";
 import { AppTitle, usePageTitle } from "./title";
+
+const CommandMenu = lazy(async () => ({ default: (await import("./command-menu")).CommandMenu }));
 
 export interface NavItem {
   path: string;
@@ -40,42 +47,53 @@ function Brand({ title, logo }: { title: string; logo: string }) {
   );
 }
 
-function Nav({ items, onNavigate }: { items: readonly NavItem[]; onNavigate?: () => void }) {
+type NavGroups = (readonly [group: string, items: NavItem[]])[];
+
+/** The items the user may open, under their headings. */
+function useNavGroups(items: readonly NavItem[]): NavGroups {
   const { can } = useAuth();
   const visible = items.filter((item) => can(item.permission));
-  const groups = [...new Set(visible.map((item) => item.group))];
+  return [...Map.groupBy(visible, (item) => item.group)];
+}
+
+function Nav({ groups, onNavigate }: { groups: NavGroups; onNavigate?: () => void }) {
   return (
     <nav className="flex flex-1 flex-col gap-6 overflow-y-auto">
-      {groups.map((group) => (
+      {groups.map(([group, items]) => (
         <div key={group} className="flex flex-col gap-0.5">
           <div className="px-3 pb-1.5 text-sidebar-muted text-xs">{group}</div>
-          {visible
-            .filter((item) => item.group === group)
-            .map(({ path, title, icon: Icon }) => (
-              <NavLink
-                key={path}
-                to={path}
-                onClick={onNavigate}
-                className={({ isActive }) =>
-                  cn(
-                    "group flex h-9 items-center gap-3 rounded-md px-3 text-sm outline-none transition-colors",
-                    "hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-sidebar-primary",
-                    isActive && "bg-sidebar-accent font-medium",
-                  )
-                }
-              >
-                <Icon className="size-4 text-sidebar-muted group-aria-[current=page]:text-sidebar-primary" />
-                {title}
-              </NavLink>
-            ))}
+          {items.map(({ path, title, icon: Icon }) => (
+            <NavLink
+              key={path}
+              to={path}
+              onClick={onNavigate}
+              className={({ isActive }) =>
+                cn(
+                  "group flex h-9 items-center gap-3 rounded-md px-3 text-sm outline-none transition-colors",
+                  "hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-sidebar-primary",
+                  isActive && "bg-sidebar-accent font-medium",
+                )
+              }
+            >
+              <Icon className="size-4 text-sidebar-muted group-aria-[current=page]:text-sidebar-primary" />
+              {title}
+            </NavLink>
+          ))}
         </div>
       ))}
     </nav>
   );
 }
 
+const themes: { value: Theme; label: string }[] = [
+  { value: "system", label: "Like the system" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
+
 function Account({ onLogout }: { onLogout: () => void }) {
   const { user } = useAuth();
+  const { theme, setTheme } = useTheme();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex items-center gap-3 rounded-md p-2 text-left outline-none transition-colors hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-sidebar-primary data-[state=open]:bg-sidebar-accent">
@@ -93,6 +111,15 @@ function Account({ onLogout }: { onLogout: () => void }) {
         <ChevronsUpDown className="size-4 text-sidebar-muted" />
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" className="w-(--radix-dropdown-menu-trigger-width)">
+        <DropdownMenuLabel className="text-muted-foreground text-xs">Theme</DropdownMenuLabel>
+        <DropdownMenuRadioGroup value={theme} onValueChange={(value) => setTheme(value as Theme)}>
+          {themes.map(({ value, label }) => (
+            <DropdownMenuRadioItem key={value} value={value}>
+              {label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={onLogout}>
           <LogOut />
           Log out
@@ -102,17 +129,48 @@ function Account({ onLogout }: { onLogout: () => void }) {
   );
 }
 
+const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
+
+/** The state of the page search, which ⌘K or Ctrl+K opens from everywhere. */
+function useCommandMenu() {
+  const [open, setOpen] = useState(false);
+  /** The menu stays mounted from its first use on, so that it can fade out. */
+  const [used, setUsed] = useState(false);
+  if (open && !used) setUsed(true);
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key.toLowerCase() !== "k" || !(isMac ? event.metaKey : event.ctrlKey)) return;
+      event.preventDefault();
+      setOpen((current) => !current);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+  return { open, setOpen, used };
+}
+
 /** The frame around every page: navigation at the side, in a sheet on narrow screens. */
 export function AppShell({ title, logo, items, onLogout }: ShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
+  const groups = useNavGroups(items);
+  const command = useCommandMenu();
   return (
     <div className="flex h-dvh flex-col md:flex-row">
       <aside className="hidden w-60 shrink-0 flex-col gap-6 bg-sidebar p-3 text-sidebar-foreground md:flex">
         <div className="px-2 pt-2">
           <Brand title={title} logo={logo} />
         </div>
-        <Nav items={items} />
+        <button
+          type="button"
+          className="-my-2 flex h-9 items-center gap-3 rounded-md border border-sidebar-border px-3 text-sidebar-muted text-sm outline-none transition-colors hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-sidebar-primary"
+          onClick={() => command.setOpen(true)}
+        >
+          <Search className="size-4" />
+          Go to…
+          <kbd className="ml-auto font-sans text-xs">{isMac ? "⌘K" : "Ctrl K"}</kbd>
+        </button>
+        <Nav groups={groups} />
         <Account onLogout={onLogout} />
       </aside>
       <header className="flex h-14 shrink-0 items-center gap-2 bg-sidebar px-3 text-sidebar-foreground md:hidden">
@@ -135,14 +193,31 @@ export function AppShell({ title, logo, items, onLogout }: ShellProps) {
               <Brand title={title} logo={logo} />
             </SheetTitle>
             <SheetDescription className="sr-only">Navigation</SheetDescription>
-            <Nav items={items} onNavigate={() => setMenuOpen(false)} />
+            <Nav groups={groups} onNavigate={() => setMenuOpen(false)} />
             <Account onLogout={onLogout} />
           </SheetContent>
         </Sheet>
         <Brand title={title} logo={logo} />
+        <Button
+          variant="ghost"
+          size="icon"
+          className="ml-auto hover:bg-sidebar-accent hover:text-sidebar-foreground"
+          aria-label="Go to a page"
+          onClick={() => command.setOpen(true)}
+        >
+          <Search />
+        </Button>
       </header>
-      {/* The key makes every page start at the top and with a state of its own. */}
-      <main key={pathname} className="min-h-0 min-w-0 flex-1 overflow-auto p-4 md:p-8">
+      {command.used && (
+        <Suspense>
+          <CommandMenu groups={groups} open={command.open} onOpenChange={command.setOpen} />
+        </Suspense>
+      )}
+      {/*
+        The key makes every page start at the top and with a state of its own. Relative keeps visually hidden
+        inputs, which are absolute, from making the document taller than the screen.
+      */}
+      <main key={pathname} className="relative min-h-0 min-w-0 flex-1 overflow-auto p-4 md:p-8">
         <AppTitle value={title}>
           <Outlet />
         </AppTitle>

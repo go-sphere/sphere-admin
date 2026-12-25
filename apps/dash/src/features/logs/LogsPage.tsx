@@ -1,11 +1,9 @@
-import { PageHeader, Segmented } from "@sphere/admin";
+import { PageHeader, SearchFilter, Segmented, useFilters } from "@sphere/admin";
 import { Button } from "@sphere/ui/button";
-import { Input } from "@sphere/ui/input";
 import { cn } from "@sphere/ui/utils";
 import { useMutation } from "@tanstack/react-query";
-import { ArrowDown, History, Search } from "lucide-react";
+import { ArrowDown, History } from "lucide-react";
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
 import { formatLatency, toAccess } from "./access";
 import { matches, text } from "./filter";
 import type { LogEntry } from "./log-buffer";
@@ -42,27 +40,11 @@ const clock = new Intl.DateTimeFormat(undefined, {
 
 const count = new Intl.NumberFormat();
 
-/** The filters live in the URL, so other pages can link to a filtered log. */
-function useFilters() {
-  const [params, setParams] = useSearchParams();
-  const level = params.get("level") ?? "";
-  return {
-    query: params.get("q") ?? "",
-    minLevel: levels.some(({ value }) => value === level) ? level : "debug",
-    setFilter: (name: "q" | "level", value: string) =>
-      setParams(
-        (current) => {
-          if (value) current.set(name, value);
-          else current.delete(name);
-          return current;
-        },
-        { replace: true },
-      ),
-  };
-}
-
 export function LogsPage() {
-  const { query, minLevel, setFilter } = useFilters();
+  // The filters live in the URL, so other pages can link to a filtered log.
+  const filters = useFilters(["q", "level"]);
+  const { q: query, level } = filters.values;
+  const minLevel = levels.some(({ value }) => value === level) ? level : "debug";
   const { entries, gap, status, error, hasOlder, loadOlder } = useLogTail(minLevel);
   const older = useMutation({ mutationFn: loadOlder });
   const box = useRef<HTMLDivElement>(null);
@@ -87,22 +69,17 @@ export function LogsPage() {
         <TailBadge status={status} />
       </PageHeader>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div className="relative min-w-60 flex-1 sm:max-w-md">
-          <Search className="absolute top-2.5 left-3 size-4 text-muted-foreground" />
-          <Input
-            type="search"
-            aria-label="Filter loaded entries"
-            placeholder="Filter, such as status=500 or a request ID"
-            className="bg-card pl-9"
-            value={query}
-            onChange={(event) => setFilter("q", event.target.value)}
-          />
-        </div>
+        <SearchFilter
+          filters={filters}
+          name="q"
+          label="Filter, such as status=500 or a request ID"
+          className="min-w-60 flex-1 sm:max-w-md"
+        />
         <Segmented
           label="Minimum level"
           options={levels}
           value={minLevel}
-          onChange={(level) => setFilter("level", level)}
+          onChange={(value) => filters.set("level", value)}
         />
         <span className="ml-auto hidden text-muted-foreground text-xs tabular-nums sm:inline">
           {query && `${count.format(visible.length)} of `}

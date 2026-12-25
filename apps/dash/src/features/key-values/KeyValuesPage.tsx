@@ -2,24 +2,32 @@ import {
   type Column,
   DataTable,
   EmptyState,
-  formatTime,
   PageHeader,
+  RowActions,
   RowLink,
+  TimeAgo,
   usePagedList,
 } from "@sphere/admin";
 import { unwrap } from "@sphere/client";
 import { Badge } from "@sphere/ui/badge";
 import { Button } from "@sphere/ui/button";
-import { Database, Plus } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Database, Pencil, Plus, Trash2 } from "lucide-react";
 import { Link } from "react-router";
 import { api, type EntpbKeyValueStore } from "../../api";
 import { decodeValue, formatSize, viewValue } from "./value";
 
 export function KeyValuesPage() {
+  const queryClient = useQueryClient();
   const list = usePagedList(["key-values"], async (params) => {
     const { key_value_stores, total_size } = await unwrap(api.keyValueStoreListList(params));
     return { rows: key_value_stores, total: total_size };
   });
+
+  async function remove(id: number) {
+    await unwrap(api.keyValueStoreDeleteDelete(id));
+    await queryClient.invalidateQueries({ queryKey: ["key-values"] });
+  }
 
   const columns: Column<EntpbKeyValueStore>[] = [
     {
@@ -49,7 +57,34 @@ export function KeyValuesPage() {
     {
       header: "Updated",
       className: "text-right text-muted-foreground tabular-nums",
-      cell: (entry) => formatTime(entry.updated_at),
+      cell: (entry) => <TimeAgo seconds={entry.updated_at} />,
+    },
+    {
+      header: "Actions",
+      className: "text-right text-muted-foreground",
+      cell: (entry) => (
+        <RowActions
+          label={entry.key ?? ""}
+          actions={[
+            // Editing binary data as text would destroy it.
+            decodeValue(entry.value) !== null && {
+              label: "Edit",
+              icon: Pencil,
+              to: `/key-values/${entry.id}/edit`,
+            },
+            {
+              label: "Delete",
+              icon: Trash2,
+              destructive: true,
+              confirm: {
+                title: `Delete ${entry.key}?`,
+                description: "The value cannot be restored.",
+              },
+              run: () => remove(entry.id ?? 0),
+            },
+          ]}
+        />
+      ),
     },
   ];
 

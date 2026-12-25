@@ -1,12 +1,35 @@
 import { Button } from "@sphere/ui/button";
+import { Checkbox } from "@sphere/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@sphere/ui/dropdown-menu";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@sphere/ui/select";
 import { Skeleton } from "@sphere/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@sphere/ui/table";
 import { cn } from "@sphere/ui/utils";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
-import { type ReactNode, useEffect } from "react";
-import type { Pagination } from "./pagination";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsUpDown,
+  Columns3,
+  RefreshCw,
+  SearchX,
+  TriangleAlert,
+  X,
+} from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
+import { useLocation } from "react-router";
+import { FilterBar, type Filters } from "./filters";
+import { IconButton } from "./icon-button";
+import { PAGE_SIZE, PAGE_SIZES, type Pagination } from "./pagination";
 import { errorMessage } from "./query";
+import type { Sort } from "./sort";
 import { EmptyState } from "./status";
 
 /** One page of a list. The API leaves out empty lists and zero totals, so queries fill them in. */
@@ -20,21 +43,58 @@ export interface Column<T> {
   cell: (row: T) => ReactNode;
   /** For the heading and the cells. */
   className?: string;
+  /** The API's name for the field, if it can sort by it. Needs `sort` on the table. */
+  sortBy?: string;
+  /** Lets the user hide the column. "hidden" starts without it. The browser remembers the choice. */
+  optional?: true | "hidden";
 }
 
-/** A server-paged table with its loading, error and empty states. */
-export function DataTable<T>(props: {
+type RowKey = string | number;
+
+export interface DataTableProps<T> {
   query: UseQueryResult<Page<T>>;
-  columns: Column<T>[];
-  rowKey: (row: T) => string | number;
+  columns: readonly Column<T>[];
+  rowKey: (row: T) => RowKey;
   pagination: Pagination;
   /** Shown instead of the table when the list has no rows at all. */
   empty: ReactNode;
-}) {
-  const { query, columns, rowKey, pagination, empty } = props;
-  const { data, error } = query;
+  /** From useFilters, with their controls in `toolbar`. */
+  filters?: Pick<Filters, "active" | "reset">;
+  /** SearchFilter, SelectFilter and DateRangeFilter, above the table. */
+  toolbar?: ReactNode;
+  /** From useSort. Columns with sortBy get a heading to press. */
+  sort?: Sort;
+  /** Adds checkboxes, and these actions for the rows on this page that are checked. */
+  bulkActions?: (rows: T[]) => ReactNode;
+  /** Whether a row can be checked. */
+  selectable?: (row: T) => boolean;
+}
 
-  function content() {
+/**
+ * A server-paged table with its loading, error and empty states. Filters, sorting, hidden columns and
+ * bulk actions appear when their props are given.
+ */
+export function DataTable<T>(props: DataTableProps<T>) {
+  const { query, rowKey, pagination, empty, filters, toolbar, sort, bulkActions } = props;
+  const { selectable = () => true } = props;
+  const { data, error } = query;
+  const { columns, menu } = useColumns(props.columns);
+  const [checked, setChecked] = useState<ReadonlySet<RowKey>>(new Set());
+
+  const candidates = bulkActions ? (data?.rows.filter(selectable) ?? []) : [];
+  // Only rows on the screen count, so an action never reaches one that the user no longer sees.
+  const selected = candidates.filter((row) => checked.has(rowKey(row)));
+
+  function check(rows: T[], on: boolean) {
+    const next = new Set(checked);
+    for (const row of rows) {
+      if (on) next.add(rowKey(row));
+      else next.delete(rowKey(row));
+    }
+    setChecked(next);
+  }
+
+  function table() {
     if (!data && error) {
       return (
         <EmptyState
@@ -48,26 +108,56 @@ export function DataTable<T>(props: {
         </EmptyState>
       );
     }
-    if (data?.total === 0) return empty;
+    if (data?.total === 0) {
+      if (!filters?.active) return empty;
+      return (
+        <EmptyState icon={SearchX} title="Nothing matches these filters">
+          <Button variant="outline" onClick={filters.reset}>
+            Reset filters
+          </Button>
+        </EmptyState>
+      );
+    }
     return (
       <>
         <Table>
           <TableHeader className="bg-muted/60">
             <TableRow className="hover:bg-transparent">
-              {columns.map((column) => (
-                <TableHead
-                  key={column.header}
-                  className={cn("px-5 text-muted-foreground text-xs", column.className)}
-                >
-                  {column.header}
+              {bulkActions && (
+                <TableHead scope="col" className="w-0 pl-5">
+                  <Checkbox
+                    aria-label="Select all rows on this page"
+                    disabled={candidates.length === 0}
+                    checked={
+                      selected.length > 0 &&
+                      (selected.length === candidates.length || "indeterminate")
+                    }
+                    onCheckedChange={(on) => check(candidates, on === true)}
+                  />
                 </TableHead>
+              )}
+              {columns.map((column) => (
+                <Heading key={column.header} column={column} sort={sort} />
               ))}
             </TableRow>
           </TableHeader>
           <TableBody className={cn("transition-opacity", query.isPlaceholderData && "opacity-50")}>
             {data
               ? data.rows.map((row) => (
-                  <TableRow key={rowKey(row)}>
+                  <TableRow
+                    key={rowKey(row)}
+                    data-state={selected.includes(row) ? "selected" : undefined}
+                  >
+                    {bulkActions && (
+                      <TableCell className="w-0 pl-5">
+                        <Checkbox
+                          aria-label="Select this row"
+                          disabled={!selectable(row)}
+                          checked={selected.includes(row)}
+                          onCheckedChange={(on) => check([row], on === true)}
+                        />
+                      </TableCell>
+                    )}
                     {columns.map((column) => (
                       <TableCell key={column.header} className={cn("h-16 px-5", column.className)}>
                         {column.cell(row)}
@@ -77,6 +167,7 @@ export function DataTable<T>(props: {
                 ))
               : [0.9, 0.6, 0.3].map((opacity) => (
                   <TableRow key={opacity} style={{ opacity }}>
+                    {bulkActions && <TableCell />}
                     {columns.map((column) => (
                       <TableCell key={column.header} className="h-16 px-5">
                         <Skeleton className="h-4 w-24 max-w-full" />
@@ -86,16 +177,132 @@ export function DataTable<T>(props: {
                 ))}
           </TableBody>
         </Table>
-        {data && <Pager pagination={pagination} total={data.total} />}
+        {data && (
+          <Pager
+            pagination={pagination}
+            total={data.total}
+            refreshing={query.isFetching}
+            onRefresh={query.refetch}
+          />
+        )}
       </>
     );
   }
 
-  return <div className="overflow-hidden rounded-xl border bg-card shadow-xs">{content()}</div>;
+  return (
+    <>
+      {(toolbar || menu) && (
+        <div className="mb-3 flex items-start gap-2">
+          {filters ? (
+            <FilterBar filters={filters}>{toolbar}</FilterBar>
+          ) : (
+            <div className="flex-1">{toolbar}</div>
+          )}
+          {menu}
+        </div>
+      )}
+      <div className="overflow-hidden rounded-xl border bg-card shadow-xs">{table()}</div>
+      {selected.length > 0 && (
+        <section
+          aria-label="Actions for the selected rows"
+          className="sticky bottom-4 z-10 mx-auto mt-4 flex w-fit max-w-full flex-wrap items-center gap-2 rounded-xl border bg-popover py-2 pr-2 pl-4 shadow-lg"
+        >
+          <span className="mr-2 text-sm tabular-nums">{selected.length} selected</span>
+          {bulkActions?.(selected)}
+          <IconButton label="Clear selection" icon={X} onClick={() => setChecked(new Set())} />
+        </section>
+      )}
+    </>
+  );
 }
 
-function Pager({ pagination, total }: { pagination: Pagination; total: number }) {
-  const { page, pageSize, setPage } = pagination;
+function Heading<T>({ column, sort }: { column: Column<T>; sort?: Sort }) {
+  const { header, sortBy, className } = column;
+  const head = cn("px-5 text-muted-foreground text-xs", className);
+  if (!sort || !sortBy)
+    return (
+      <TableHead scope="col" className={head}>
+        {header}
+      </TableHead>
+    );
+  const active = sort.field === sortBy;
+  const direction = sort.descending ? "descending" : "ascending";
+  const Icon = active ? (sort.descending ? ArrowDown : ArrowUp) : ChevronsUpDown;
+  return (
+    <TableHead scope="col" className={head} aria-sort={active ? direction : "none"}>
+      <button
+        type="button"
+        className={cn(
+          "inline-flex items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          active && "text-foreground",
+        )}
+        onClick={() => sort.toggle(sortBy)}
+      >
+        {header}
+        <Icon className={cn("size-3.5", !active && "opacity-60")} />
+      </button>
+    </TableHead>
+  );
+}
+
+const columnsKey = (path: string) => `sphere-columns:${path}`;
+
+function readColumns(path: string): Record<string, boolean> {
+  try {
+    return JSON.parse(localStorage.getItem(columnsKey(path)) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
+/** The columns to show, and the menu that changes them if any column is optional. */
+function useColumns<T>(all: readonly Column<T>[]) {
+  const { pathname } = useLocation();
+  const [choices, setChoices] = useState(() => readColumns(pathname));
+  const isShown = ({ header, optional }: Column<T>) =>
+    !optional || (choices[header] ?? optional !== "hidden");
+  const optional = all.filter((column) => column.optional);
+
+  function choose(header: string, shown: boolean) {
+    const next = { ...choices, [header]: shown };
+    setChoices(next);
+    localStorage.setItem(columnsKey(pathname), JSON.stringify(next));
+  }
+
+  const menu = optional.length > 0 && (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" className="bg-card">
+          <Columns3 />
+          Columns
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {optional.map((column) => (
+          <DropdownMenuCheckboxItem
+            key={column.header}
+            checked={isShown(column)}
+            // Keeps the menu open for the next column.
+            onSelect={(event) => event.preventDefault()}
+            onCheckedChange={(shown) => choose(column.header, shown)}
+          >
+            {column.header}
+          </DropdownMenuCheckboxItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+  return { columns: all.filter(isShown), menu };
+}
+
+function Pager(props: {
+  pagination: Pagination;
+  total: number;
+  refreshing: boolean;
+  onRefresh: () => void;
+}) {
+  const { pagination, total, refreshing, onRefresh } = props;
+  const { page, pageSize, setPage, setPageSize } = pagination;
   const last = Math.max(0, Math.ceil(total / pageSize) - 1);
   // Deleting the last row of the last page leaves the URL past the end.
   useEffect(() => {
@@ -104,13 +311,36 @@ function Pager({ pagination, total }: { pagination: Pagination; total: number })
   const first = page * pageSize;
   return (
     <div className="flex h-12 items-center gap-1 border-t px-5 text-muted-foreground text-sm tabular-nums">
-      {last === 0 ? (
-        `${total} total`
-      ) : (
-        <>
-          <span className="mr-auto">
-            {first + 1}–{Math.min(first + pageSize, total)} of {total}
-          </span>
+      <span>
+        {last === 0
+          ? `${total} total`
+          : `${first + 1}–${Math.min(first + pageSize, total)} of ${total}`}
+      </span>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label="Refresh"
+        disabled={refreshing}
+        onClick={onRefresh}
+      >
+        <RefreshCw className={cn(refreshing && "animate-spin")} />
+      </Button>
+      {total > PAGE_SIZE && (
+        <Select value={String(pageSize)} onValueChange={(size) => setPageSize(Number(size))}>
+          <SelectTrigger size="sm" aria-label="Rows per page" className="ml-auto max-sm:hidden">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent position="popper">
+            {PAGE_SIZES.map((size) => (
+              <SelectItem key={size} value={String(size)}>
+                {size} / page
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      {last > 0 && (
+        <div className="flex items-center gap-1 max-sm:ml-auto">
           <Button
             variant="ghost"
             size="icon-sm"
@@ -132,7 +362,7 @@ function Pager({ pagination, total }: { pagination: Pagination; total: number })
           >
             <ChevronRight />
           </Button>
-        </>
+        </div>
       )}
     </div>
   );

@@ -28,6 +28,17 @@ export function SessionsPage() {
     return { rows: admin_sessions, total: total_size };
   });
 
+  /** Not for the current session, which has to log out. */
+  async function revokeAll(sessions: EntpbAdminSession[]) {
+    // Ends the others even when one fails, and shows in the list which are left.
+    const results = await Promise.allSettled(
+      sessions.map(({ id = 0 }) => unwrap(api.adminSessionDeleteDelete(id))),
+    );
+    await queryClient.invalidateQueries({ queryKey: ["admin-sessions"] });
+    const failed = results.find((result) => result.status === "rejected");
+    if (failed) throw failed.reason;
+  }
+
   async function revoke(id: number) {
     // Logging out also deletes the cookie, which revoking the session alone does not.
     if (id === currentSessionId()) return logout();
@@ -104,6 +115,18 @@ export function SessionsPage() {
         {...list}
         columns={columns}
         rowKey={(session) => session.id ?? 0}
+        selectable={(session) => !session.is_revoked && session.id !== current}
+        bulkActions={(sessions) => (
+          <ConfirmButton
+            variant="outline"
+            size="sm"
+            title={`End ${sessions.length === 1 ? "this session" : `${sessions.length} sessions`}?`}
+            description="The devices keep access until their current token expires, within an hour."
+            onConfirm={() => revokeAll(sessions)}
+          >
+            End
+          </ConfirmButton>
+        )}
         empty={<EmptyState icon={KeyRound} title="No sessions" />}
       />
     </>

@@ -6,46 +6,92 @@
   `client` do not know each other, and `client` does not know React.
 - `packages` never import code generated from proto files. What belongs to one project goes in `apps`.
 - Never edit `apps/dash/src/api/generated.ts` or `apps/dash/swagger.json`; run `pnpm gen:api`.
-- `packages/ui/src/*.tsx` are shadcn/ui components with their imports adapted. Add only the ones a page
-  uses, and keep changes to them small.
+- `packages/ui/src/*.tsx` are shadcn/ui components with their imports adapted. Add one when a page needs
+  it, and keep changes to them small.
 - Versions live in the catalog of `pnpm-workspace.yaml`.
-- Do not add a state, form, validation, table or date library for something a few lines can do. Server
-  state belongs in TanStack Query, the page number in the URL, the rest in `useState`.
+- Look for a ready-made part before you write one: the tables below list them, and `features/examples`
+  shows them at work. A part that a second feature needs moves to `packages/admin`.
+- Server state belongs in TanStack Query; the page, filters, sorting and the open tab in the URL; form
+  values in `useAdminForm`; the rest in `useState`. There is no state library and no table library: the
+  server sorts and pages.
+- The React Compiler memoizes components. Do not add `useMemo`, `useCallback` or `memo` for speed, and
+  follow the rules of hooks, or it skips the component.
 - UI text is English and written in the component.
 
-A change is done when `pnpm check` and `pnpm build` pass.
+A change is done when `pnpm check` and `pnpm build` pass. `*.test.ts` files run in Node and test plain
+functions. `*.test.tsx` files run in the installed Chrome and test what a user does; see
+`packages/admin/src/form.test.tsx`.
 
 ## Add a feature
 
 `apps/dash/src/main.tsx` hands the title, the logo, the session, the permissions and the pages to
 `createAdminApp`, which owns login, guards, routing and messages. A feature never touches that.
 
-`features/admins` is the reference for a page with a list, a form and actions.
+`features/admins` is the reference for a feature with a list, a form and actions. `features/examples`
+has the parts it does not need, with pretend data: filters, sorting, bulk actions, export, every kind of
+field, a dialog with a field, and tabs. It is only in the menu of `pnpm dev`.
 
 1. After a proto change, run `make gen/dts` in the backend project, or `pnpm gen:api <Dash_swagger.json>`.
 2. Create `apps/dash/src/features/<name>/<Name>Page.tsx`.
    - Read a list with `usePagedList` and spread the result into `DataTable`, with an `EmptyState`. Read
      anything else with `useQuery`. Both call `await unwrap(api.xxx())`.
-   - Write with `useMutation` and invalidate the list afterwards. A failed mutation shows a toast by
-     itself.
+   - Give the list filters and sorting only if its API has parameters for them.
+   - Invalidate the list after a write. The parts below that take an `onSave`, `onConfirm` or `run` show a
+     failure as a toast by themselves, and so does `useMutation`. Let the error through.
    - Give a record its own pages: `/<name>/:id` shows it, `/<name>/:id/edit` and `/<name>/new` share one
      form. Build them from `QueryView`, `Panel`, `Facts`, `FormCard` and `FormSection`. More about a
-     record becomes another `Panel` on its page.
+     record becomes another `Panel` on its page, and `PageTabs` when that gets long.
+   - Describe a form with a Zod schema and `useAdminForm`. `onSave` gets what the schema returns, sends it,
+     and navigates; `FormCard` then does not ask about unsaved changes.
    - `BackLink` and Cancel return to the page number the user came from. After a deletion do the same with
      `navigate(listPath("/<name>"))`.
-   - `FormCard` asks before unsaved changes are lost. Pass it `saving`, and navigate inside `onSuccess`, so
-     that a finished save does not ask.
-   - Use `ConfirmButton` for anything destructive. Dialogs only ask for a confirmation: details and forms
-     are pages, which have an address, survive a reload and have room to grow.
+   - Use `ConfirmButton` for anything destructive. Dialogs ask for a confirmation or, with `FormDialog`, for
+     one to three answers such as a reason. Details and forms of a record are pages, which have an address,
+     survive a reload and have room to grow.
 3. Add an entry to `pages` in `apps/dash/src/routes.tsx`. It makes both the route and the menu entry,
    under the heading `group`. Pages below it go in its `children`. The first entry is the page after login.
 4. For a new permission, extend `apps/dash/src/acl.ts` together with `initDefaultRolesACL` in the
    backend. Hide single controls with `<Can permission="…">`. The frontend only decides what to show.
 
+## Ready-made parts
+
+All of them come from `@sphere/admin`.
+
+| For a list | |
+|---|---|
+| `usePagedList`, `DataTable` | Loading, error and empty states, paging, page size, refresh |
+| `useFilters` with `SearchFilter`, `SelectFilter`, `DateRangeFilter` | Filters in the URL. Put their values into the key of `usePagedList`; `parseDateRange` gives the times |
+| `useSort` and `sortBy` on a column | `orderBy` for the API, such as `price desc` |
+| `bulkActions`, `selectable` | Checkboxes, and a bar with actions for the checked rows |
+| `optional` on a column | A menu to show and hide columns |
+| `RowActions`, `IconButton` | A menu for the actions of a row; icons with a tooltip for one or two that are used often |
+| `StatusBadge`, `statusOptions` | One `StatusMap` per enum gives the badge, the filter and the form options |
+| `SaveSwitch`, `TimeAgo`, `CopyButton` | A switch that saves at once; a relative time with the exact one as a tooltip |
+| `loadAllPages`, `downloadCsv` | Export |
+
+| Field in `<form.AppField name="…">` | Value |
+|---|---|
+| `TextField`, `TextareaField`, `PasswordField` | `string` |
+| `NumberField` | `number \| null` |
+| `SelectField`, `RadioField` | One of a few options, or `null` |
+| `ComboboxField`, `MultiComboboxField` | One or several of many; `loadOptions` asks the server |
+| `CheckboxesField`, `TagsField` | `string[]` |
+| `SwitchField` | `boolean` |
+| `DateField`, with `time` for a time of day | Unix seconds, or `null` |
+| `ImageField` | The URL that `upload` returned |
+| `RowsField` with `mode="array"` | A list of rows with fields of their own |
+
+`FieldGrid` puts fields in two columns; `wide` spans both. For another kind of control, write a field in
+`fields.tsx` and add it to `use-admin-form.ts`.
+
+Elsewhere: `FormDialog`, `PageTabs`, `CodeBlock`, `Combobox`, `DatePicker`, `Segmented`, and `Alert` from
+`@sphere/ui/alert`.
+
 ## Look
 
 - Colors come only from the tokens in `packages/ui/src/theme.css`, each with a light and a dark value.
-  The log levels are the exception. The colors follow the logo in `apps/dash/src/assets`; a rebrand
+  The log levels are the exception. The theme follows the system until the user picks one in the account
+  menu. The colors follow the logo in `apps/dash/src/assets`; a rebrand
   changes those two places.
 - Cards are `bg-card` on the `bg-canvas` page. `bg-sidebar` is navy in both themes; the log viewer and
   the login page share it.
@@ -54,7 +100,7 @@ A change is done when `pnpm check` and `pnpm build` pass.
 - Red and amber (`destructive`, `warning`) mean that something needs attention, next to an icon or a
   word that says so. Healthy numbers stay neutral. No value is `—`, not 0.
 - One primary button per page. The name in a row opens its page; further row actions are
-  ghost icons. A red button appears only inside the confirmation.
+  `IconButton` or `RowActions`. A red button appears only inside the confirmation.
 - In a table, put a second fact under the first (`text-xs text-muted-foreground`) before adding a column.
   Secondary columns are muted; numbers and times use `tabular-nums`.
 - Pages, cards and forms fill the width; nothing sets a `max-w-*` on them. Use the room for a second column

@@ -6,32 +6,39 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@sphere/ui/alert-dialog";
 import { Button } from "@sphere/ui/button";
+import { Spinner } from "@sphere/ui/spinner";
 import { useMutation } from "@tanstack/react-query";
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, type RefObject, useRef, useState } from "react";
+import { Hint } from "./icon-button";
 
-/** A button that asks before it runs onConfirm. The dialog stays open when onConfirm fails. */
-export function ConfirmButton({
-  title,
-  description,
-  onConfirm,
-  children,
-  ...button
-}: ComponentProps<typeof Button> & {
+/** What to ask before something that cannot be undone. */
+export interface Confirmation {
   title: string;
   description: string;
-  onConfirm: () => Promise<unknown>;
-}) {
-  const [open, setOpen] = useState(false);
-  const action = useMutation({ mutationFn: onConfirm, onSuccess: () => setOpen(false) });
+}
+
+/** Asks before it runs onConfirm. It stays open when onConfirm fails. */
+export function ConfirmDialog(
+  props: Confirmation & {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    onConfirm: () => Promise<unknown>;
+    /** The control that opened it, which gets the focus back. */
+    opener: RefObject<HTMLElement | null>;
+  },
+) {
+  const { title, description, open, onOpenChange, onConfirm, opener } = props;
+  const action = useMutation({ mutationFn: onConfirm, onSuccess: () => onOpenChange(false) });
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger asChild>
-        <Button {...button}>{children}</Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          opener.current?.focus();
+        }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
@@ -39,10 +46,30 @@ export function ConfirmButton({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={action.isPending}>Cancel</AlertDialogCancel>
           <Button variant="destructive" disabled={action.isPending} onClick={() => action.mutate()}>
+            {action.isPending && <Spinner />}
             Confirm
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
+  );
+}
+
+/** A button that asks before it runs onConfirm. An aria-label is also its tooltip. */
+export function ConfirmButton({
+  title,
+  description,
+  onConfirm,
+  ...button
+}: ComponentProps<typeof Button> & Confirmation & { onConfirm: () => Promise<unknown> }) {
+  const [open, setOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <Hint text={button["aria-label"]}>
+        <Button type="button" {...button} ref={opener} onClick={() => setOpen(true)} />
+      </Hint>
+      <ConfirmDialog {...{ title, description, onConfirm, open, opener }} onOpenChange={setOpen} />
+    </>
   );
 }
