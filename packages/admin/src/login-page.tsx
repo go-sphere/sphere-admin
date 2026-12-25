@@ -15,15 +15,19 @@ export function LoginPage(props: {
   const { title, logo, login } = props;
   const navigate = useNavigate();
   const { state } = useLocation();
-  const [error, submit, pending] = useActionState(async (_previous: string, form: FormData) => {
-    try {
-      await login(String(form.get("username")), String(form.get("password")));
-    } catch (cause) {
-      return errorMessage(cause);
-    }
-    navigate(state?.from ?? "/", { replace: true });
-    return "";
-  }, "");
+  const [failed, submit, pending] = useActionState(
+    async (_previous: { username: string; error: string }, form: FormData) => {
+      const username = String(form.get("username"));
+      try {
+        await login(username, String(form.get("password")));
+      } catch (cause) {
+        return { username, error: errorMessage(cause) };
+      }
+      navigate(state?.from ?? "/", { replace: true });
+      return { username, error: "" };
+    },
+    { username: "", error: "" },
+  );
 
   return (
     <main className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -44,6 +48,8 @@ export function LoginPage(props: {
                   id="username"
                   name="username"
                   autoComplete="username"
+                  // React resets the form after each try, to this.
+                  defaultValue={failed.username}
                   className="h-10 bg-card"
                   required
                 />
@@ -59,7 +65,7 @@ export function LoginPage(props: {
                   required
                 />
               </Field>
-              {error && <FieldError>{error}</FieldError>}
+              {failed.error && <FieldError>{failed.error}</FieldError>}
               <Button type="submit" size="lg" disabled={pending}>
                 {pending ? "Logging in…" : "Log in"}
               </Button>
