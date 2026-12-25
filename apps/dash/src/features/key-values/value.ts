@@ -1,3 +1,4 @@
+import { formatJson } from "@sphere/admin";
 import type { EntpbKeyValueStore } from "../../api";
 
 type WireValue = EntpbKeyValueStore["value"];
@@ -30,26 +31,12 @@ export interface ValueView {
   text: string | null;
 }
 
-const withoutSpace = (text: string) => text.replace(/\s/g, "");
-
 /** Describes a value for display. Copy or edit what decodeValue returns, not this text. */
 export function viewValue(value: WireValue): ValueView {
   const text = decodeValue(value);
   const size = atob((value as unknown as string | undefined) ?? "").length;
   if (text === null) return { kind: "Binary", size, text };
-  if (/^\s*[[{]/.test(text)) {
-    try {
-      const parsed: unknown = JSON.parse(text);
-      // Parsing rounds large numbers. Show the original then, rather than a changed value.
-      const exact = withoutSpace(JSON.stringify(parsed)) === withoutSpace(text);
-      return { kind: "JSON", size, text: exact ? JSON.stringify(parsed, null, 2) : text };
-    } catch {
-      // It only looks like JSON.
-    }
-  }
+  const json = /^\s*[[{]/.test(text) ? formatJson(text) : null;
+  if (json !== null) return { kind: "JSON", size, text: json };
   return { kind: "Text", size, text };
-}
-
-export function formatSize(bytes: number): string {
-  return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
 }

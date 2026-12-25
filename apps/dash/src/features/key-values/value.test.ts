@@ -12,7 +12,7 @@ it("reads a missing value as empty and refuses binary data", () => {
 
 it.each([
   ['{"a":[1]}', "JSON", '{\n  "a": [\n    1\n  ]\n}'],
-  ['{"id":12345678901234567890}', "JSON", '{"id":12345678901234567890}'],
+  ['{"id":12345678901234567890}', "JSON", '{\n  "id": 12345678901234567890\n}'],
   ["{not json", "Text", "{not json"],
   ["200", "Text", "200"],
 ])("shows %j as %s", (value, kind, text) => {

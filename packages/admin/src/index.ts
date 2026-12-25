@@ -6,6 +6,16 @@ export { CodeBlock } from "./code-block";
 export { Combobox, MultiCombobox, type OptionSource } from "./combobox";
 export { type Confirmation, ConfirmButton, ConfirmDialog } from "./confirm-button";
 export { CopyButton } from "./copy-button";
+export {
+  type Crud,
+  type CrudApi,
+  type CrudFilter,
+  type CrudOptions,
+  type CrudQuery,
+  createCrud,
+} from "./crud";
+export type { CrudFields, CrudForm, CrudFormOptions, CrudSection } from "./crud-form";
+export { crudPages } from "./crud-pages";
 export { type CsvColumns, downloadCsv, downloadFile } from "./csv";
 export { type Column, DataTable, type DataTableProps, type Page } from "./data-table";
 export { DatePicker, DateRangePicker } from "./date-picker";
