@@ -12,8 +12,8 @@
 - Look for a ready-made part before you write one: the tables below list them, and `features/examples`
   shows them at work. A part that a second feature needs moves to `packages/admin`.
 - Server state belongs in TanStack Query; the page, filters, sorting and the open tab in the URL; form
-  values in `useAdminForm`; the rest in `useState`. There is no state library and no table library: the
-  server sorts and pages.
+  values in `useAdminForm`; the rest in `useState`. There is no state library, no table library, since the
+  server sorts and pages, and no library of general hooks, since Query has the loading, polling and retries.
 - The React Compiler memoizes components. Do not add `useMemo`, `useCallback` or `memo` for speed, and
   follow the rules of hooks, or it skips the component.
 - UI text is English and written in the component.
@@ -25,33 +25,118 @@ functions. `*.test.tsx` files run in the installed Chrome and test what a user d
 ## Add a feature
 
 `apps/dash/src/main.tsx` hands the title, the logo, the session, the permissions and the pages to
-`createAdminApp`, which owns login, guards, routing and messages. A feature never touches that.
+`createAdminApp`, which owns login, guards, routing, messages and the notice about a new build. A feature
+never touches that.
 
-`features/admins` is the reference for a feature with a list, a form and actions. `features/examples`
-has the parts it does not need, with pretend data: filters, sorting, bulk actions, export, every kind of
-field, a dialog with a field, and tabs. It is only in the menu of `pnpm dev`.
+| The page | Start with | Look at |
+|---|---|---|
+| A list whose records have one form | `createCrud` | `features/key-values`; `features/examples/customers.tsx` for most options |
+| A list without records to open, or with a page of its own per record: actions, tabs, charts, or fields that differ between new and existing records | `usePagedList` and `DataTable`, by hand | `features/admins`, `features/sessions`; `features/examples` for the parts these do not need |
+| Numbers and charts | `useQuery`, `StatStrip`, `Panel`, `BarChart` | `features/overview` |
+| A few actions or settings | `Panel`, `ConfirmButton`, `useAdminForm` | `features/system` |
+
+The examples use pretend data and are only in the menu of `pnpm dev`.
 
 1. After a proto change, run `make gen/dts` in the backend project, or `pnpm gen:api <Dash_swagger.json>`.
-2. Create `apps/dash/src/features/<name>/<Name>Page.tsx`.
-   - Read a list with `usePagedList` and spread the result into `DataTable`, with an `EmptyState`. Read
-     anything else with `useQuery`. Both call `await unwrap(api.xxx())`.
-   - Give the list filters and sorting only if its API has parameters for them.
-   - Invalidate the list after a write. The parts below that take an `onSave`, `onConfirm` or `run` show a
-     failure as a toast by themselves, and so does `useMutation`. Let the error through.
-   - Give a record its own pages: `/<name>/:id` shows it, `/<name>/:id/edit` and `/<name>/new` share one
-     form. Build them from `QueryView`, `Panel`, `Facts`, `FormCard` and `FormSection`. More about a
-     record becomes another `Panel` on its page, and `PageTabs` when that gets long.
-   - Describe a form with a Zod schema and `useAdminForm`. `onSave` gets what the schema returns, sends it,
-     and navigates; `FormCard` then does not ask about unsaved changes.
-   - `BackLink` and Cancel return to the page number the user came from. After a deletion do the same with
-     `navigate(listPath("/<name>"))`.
-   - Use `ConfirmButton` for anything destructive. Dialogs ask for a confirmation or, with `FormDialog`, for
-     one to three answers such as a reason. Details and forms of a record are pages, which have an address,
-     survive a reload and have room to grow.
+2. Create `apps/dash/src/features/<name>/` with the page, and re-export the entity types it needs from
+   `src/api/index.ts`.
 3. Add an entry to `pages` in `apps/dash/src/routes.tsx`. It makes both the route and the menu entry,
-   under the heading `group`. Pages below it go in its `children`. The first entry is the page after login.
+   under the heading `group`. Pages below it go in its `children`; `crudPages` fills in both for a
+   `createCrud`. The first entry is the page after login.
 4. For a new permission, extend `apps/dash/src/acl.ts` together with `initDefaultRolesACL` in the
    backend. Hide single controls with `<Can permission="…">`. The frontend only decides what to show.
+5. Look at the page as "Look" says, and run `pnpm check` and `pnpm build`.
+
+## createCrud
+
+It makes the list, the form for a new record, and the page of a record: the same form with a Delete button.
+Saving and deleting return to the list as the user left it.
+
+```tsx
+export const suppliers = createCrud({
+  key: "suppliers",                 // of its queries
+  title: "Suppliers",
+  name: "supplier",                 // "New supplier", "Supplier saved"
+  filters: {                        // one line above the table; only what the API can filter by
+    search: { type: "search", label: "Search suppliers" },
+    status: { type: "select", label: "Status", options: statusOptions(supplierStatus) },
+  },
+  api: {
+    list: async ({ filters, ...page }) => {
+      const { suppliers, total_size } = await unwrap(api.supplierListList({ ...page, ...filters }));
+      return { rows: suppliers, total: total_size };
+    },
+    get: async (id) => (await unwrap(api.supplierDetailDetail(Number(id)))).supplier ?? {},
+    create: (supplier) => unwrap(api.supplierCreateCreate({ supplier })),
+    update: (row, values) => unwrap(api.supplierUpdateCreate({ supplier: { ...row, ...values } })),
+    remove: ({ id = 0 }) => unwrap(api.supplierDeleteDelete(id)),
+  },
+  record: { header: "Supplier", id: (row) => row.id, title: (row) => row.name, note: (row) => row.city },
+  columns: [{ header: "Created", cell: (row) => <TimeAgo seconds={row.created_at} /> }],
+  form: {
+    schema: z.object({ name: z.string().trim().min(1, "Enter a name"), city: z.string() }),
+    values: (row) => ({ name: row?.name ?? "", city: row?.city ?? "" }),
+    fields: { name: <TextField label="Name" />, city: <TextField label="City" /> },
+  },
+});
+
+// routes.tsx
+{ path: "/suppliers", title: "Suppliers", group: "Data", icon: Truck, permission: "admin",
+  ...crudPages(async () => (await import("./features/suppliers/suppliers")).suppliers) },
+```
+
+The types follow from `api`, so write it before what uses a record. Nothing needs an annotation. What `api`
+leaves out is not offered: without `create` there is no "New", without `get` no page per record.
+
+| Option | What it does |
+|---|---|
+| `filters` | `search`, `select` and `dates`, by the name they have in the address. `list` gets `undefined` for one that is not set, and `{ from, to }` in Unix seconds for `dates`. `page`, `size` and `sort` are taken |
+| `record.note`, `record.image` | A second fact below the name, and a picture beside it |
+| `sortBy` on `record` or a column | Sorting. `list` gets `order_by`, such as `name desc`. Only for fields the API can sort by |
+| `form.fields` | The field of each value, in JSX, from the table below. One that needs the form, such as `RowsField`, is a function: `(form) => <form.AppField name="links" mode="array">…` |
+| `form.sections` | Instead of `fields`: groups of fields with a title and a description |
+| `form.schema` | What it returns is what `create` and `update` get, so convert values there or in `api` |
+| `details` | `Panel`s below the form, for what cannot be edited. They stand alone when there is no form |
+| `canUpdate`, `canRemove` | Leaves the form or the deletion out for some records |
+| `permissions` | Leaves "New", the form or the deletion out for users without a permission |
+| `rowActions` | More actions in a row, behind a menu. The list reloads after each |
+| `bulkRemove` | Checkboxes, to delete several records |
+| `csv` | An Export button for everything the filters let through |
+| `autoRefresh` | A menu to reload the list every so often |
+| `headerActions` | More buttons beside "New" |
+| `description`, `icon`, `removeNote` | The line below the title, the picture of the empty list, what the deletion leads to |
+
+To replace one of the pages, override its route and write that page by hand:
+
+```tsx
+const supplierPages = crudPages(async () => (await import("./features/suppliers/suppliers")).suppliers);
+
+{ path: "/suppliers", …, ...supplierPages, children: {
+  ...supplierPages.children,
+  ":id": async () => (await import("./features/suppliers/SupplierPage")).SupplierPage,
+} }
+```
+
+Do not add an option to `createCrud` for the sake of one feature. A page that needs one is a page by hand.
+
+## Pages by hand
+
+- Read a list with `usePagedList` and spread the result into `DataTable`, with an `EmptyState`. Read
+  anything else with `useQuery`. Both call `await unwrap(api.xxx())`, without a layer in between.
+- A key starts with the name of the feature: `["admins"]` for lists, `["admins", "detail", id]` for a
+  record. After a write, invalidate `["admins"]`.
+- Give a record its own pages: `/<name>/:id` shows it, `/<name>/:id/edit` and `/<name>/new` share one
+  form. Build them from `QueryView`, `Panel`, `Facts`, `FormCard` and `FormSection`. More about a
+  record becomes another `Panel` on its page, and `PageTabs` when that gets long.
+- Load the record by the ID in the address, not from the row that was clicked: the page can be opened
+  directly. A form needs `QueryView fresh`, or it saves old values.
+- Describe a form with a Zod schema and `useAdminForm`. `onSave` gets what the schema returns, sends it,
+  and navigates; `FormCard` then does not ask about unsaved changes.
+- `BackLink` and Cancel return to the page number the user came from. After a deletion do the same with
+  `navigate(listPath("/<name>"))`.
+- Use `ConfirmButton` for anything destructive. Dialogs ask for a confirmation or, with `FormDialog`, for
+  one to three answers such as a reason. Details and forms of a record are pages, which have an address,
+  survive a reload and have room to grow.
 
 ## Ready-made parts
 
@@ -63,13 +148,16 @@ All of them come from `@sphere/admin`.
 | `useFilters` with `SearchFilter`, `SelectFilter`, `DateRangeFilter` | Filters in the URL. Put their values into the key of `usePagedList`; `parseDateRange` gives the times |
 | `useSort` and `sortBy` on a column | `orderBy` for the API, such as `price desc` |
 | `bulkActions`, `selectable` | Checkboxes, and a bar with actions for the checked rows |
+| `runAll` | Calls an API for one record on many, and says how many failed and why |
+| `usePagedList(…, { autoRefresh: true })` | A menu to reload the list every so often, for data that changes by itself |
 | `optional` on a column | A menu to show and hide columns |
 | `RowActions`, `IconButton` | A menu for the actions of a row; icons with a tooltip for one or two that are used often |
 | `StatusBadge`, `statusOptions` | One `StatusMap` per enum gives the badge, the filter and the form options |
 | `SaveSwitch`, `TimeAgo`, `CopyButton` | A switch that saves at once; a relative time with the exact one as a tooltip |
+| `Thumbnail` | A small picture that opens in full size, alone or in a `gallery` |
 | `loadAllPages`, `downloadCsv` | Export |
 
-| Field in `<form.AppField name="…">` | Value |
+| Field, in `createCrud` or in `<form.AppField name="…">` | Value |
 |---|---|
 | `TextField`, `TextareaField`, `PasswordField` | `string` |
 | `NumberField` | `number \| null` |
@@ -78,11 +166,15 @@ All of them come from `@sphere/admin`.
 | `CheckboxesField`, `TagsField` | `string[]` |
 | `SwitchField` | `boolean` |
 | `DateField`, with `time` for a time of day | Unix seconds, or `null` |
-| `ImageField` | The URL that `upload` returned |
+| `ImageField`, `ImagesField` | The URL that `upload` returned, or `string[]` for several |
+| `FilesField` | `{ name, url }[]` |
+| `JsonField` | `string`; check it with `jsonProblem` in the schema's `superRefine` |
 | `RowsField` with `mode="array"` | A list of rows with fields of their own |
 
 `FieldGrid` puts fields in two columns; `wide` spans both. For another kind of control, write a field in
 `fields.tsx` and add it to `use-admin-form.ts`.
+
+The three upload fields also take files that are dropped or pasted, and have `maxSize`.
 
 Elsewhere: `FormDialog`, `PageTabs`, `CodeBlock`, `Combobox`, `DatePicker`, `Segmented`, and `Alert` from
 `@sphere/ui/alert`.
@@ -96,7 +188,8 @@ Elsewhere: `FormDialog`, `PageTabs`, `CodeBlock`, `Combobox`, `DatePicker`, `Seg
 - Cards are `bg-card` on the `bg-canvas` page. `bg-sidebar` is navy in both themes; the log viewer and
   the login page share it.
 - For numbers use `StatStrip`, `Panel` and `BarChart` from `packages/admin`, as `features/overview` does;
-  there is no chart library. `Segmented` switches between two to five views.
+  there is no chart library. `BarChart` stacks its series; `grouped` puts them side by side. `Segmented`
+  switches between two to five views.
 - Red and amber (`destructive`, `warning`) mean that something needs attention, next to an icon or a
   word that says so. Healthy numbers stay neutral. No value is `—`, not 0.
 - One primary button per page. The name in a row opens its page; further row actions are
@@ -118,17 +211,38 @@ Elsewhere: `FormDialog`, `PageTabs`, `CodeBlock`, `Combobox`, `DatePicker`, `Seg
 | A `google.protobuf.Struct` is a plain object, but the generated type says `{ fields }` | See `features/logs/log-buffer.ts` |
 | Updates replace every field except an empty `password` or `roles`, which mean "unchanged" | Send the whole object |
 | Changing an admin's password ends all of that admin's sessions | Log out after changing your own |
-| An SSE stream ends with `done` or `error`; anything else is an interruption | `readSSE` tells them apart; reconnect with a cursor |
+| An SSE stream ends with `done` or `error`; anything else is an interruption | `readSSE` tells them apart; reconnect with a cursor. The call needs `...sseRequest`, or axios waits for its end |
 | The log keeps a limited number of entries and starts empty with each server process | The overview shows the time before the oldest one as unknown, not as quiet |
 | Upload grants are `url` or `token` (Qiniu) | `uploadFile` supports `url` only |
 
-## Session
+## Requests and session
 
+- `apps/dash/src/api/index.ts` connects the generated client to axios with `createHttp`. Anything that applies
+  to every call goes into its `interceptors`: a header in `onRequest`, a log in `onResponse`, an error code
+  that means the same everywhere in `onError`. They run in order on the way out and in reverse on the way
+  back, get an `ApiError`, and see a call once even if it is sent again after a refresh.
+- The access token is not an interceptor. `createAuth` wraps the `fetch` below axios, because a refresh has
+  to be shared between requests and tabs.
+- Calls give up after the `timeout` set there. A slow endpoint gets its own:
+  `api.xxx(query, { timeout: 120_000 })`.
 - The store in `localStorage` is the only source of the login state. The HttpOnly `auth_token` cookie
   serves requests that cannot send a header and must not take part in the decision.
 - A refresh token works once and all tabs share it. Every authenticated request must go through `api`,
-  so that `createAuth` can share and lock the refresh. Do not call `fetch` for the API directly.
+  so that `createAuth` can share and lock the refresh. Do not call `fetch` or `axios` for the API directly.
 - Only a refused refresh (401 or 403) ends the session. An outage or a rate limit does not.
 - Only the server can delete the cookie, so logout waits for its response before it clears the store.
 - `/login` never redirects a logged-in user away; together with `RequireAuth` that could loop.
 - Routes use the URL hash because the Go server answers 404 for unknown paths under `/dash`.
+
+## Common mistakes
+
+| Instead of | Do |
+|---|---|
+| Catching an error to show a toast | Let it through. `useMutation`, and the parts with `onSave`, `onConfirm` or `run`, show it already |
+| `Promise.all` for an action on several records | `runAll`, which does not stop at the first failure and says what failed |
+| A filter or a sortable heading that works on the rows of one page | Only what the API has a parameter for. Ask for the parameter in the backend |
+| `admin.nickname` as it is | A default for every field: the server leaves out zero values, so all of them are optional |
+| A status with its own colors in each page | One `StatusMap` per enum, beside the feature |
+| `useEffect` to load or to copy data into state | `useQuery`, and `defaultValues` of the form |
+| Reading the token, or adding it to a request | `api`, and `useAuth` for who is logged in |
+| A part with the words or types of one feature in `packages/admin` | Keep it in the feature |

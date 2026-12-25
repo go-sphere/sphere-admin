@@ -5,10 +5,10 @@ A small admin dashboard template for projects created from
 with token refresh, permissions, admins with avatar upload, sessions, key values, live logs over SSE,
 cache reset, and an overview of the traffic drawn from those logs.
 
-React with the React Compiler, React Router, TanStack Query and Form, Zod, Tailwind and shadcn/ui on Vite,
-in a pnpm workspace. There is no CRUD framework that builds pages from a configuration: a page is plain
-React that calls the generated API client and puts ready-made parts together, which keeps it easy to read
-and change for people and coding agents alike.
+React with the React Compiler, React Router, TanStack Query and Form, Zod, axios, Tailwind and shadcn/ui on
+Vite, in a pnpm workspace. The usual list with a form comes from one definition; every other page is plain
+React that calls the generated API client and puts ready-made parts together. Both use the same parts, so a
+page can move from one to the other.
 
 ## Start
 
@@ -31,7 +31,7 @@ SPHERE_API=http://127.0.0.1:9000 pnpm dev     # another backend
 
 ```text
 apps/dash        The dashboard: routes, permissions, generated client, one directory per feature
-packages/client  Session, token refresh, errors, SSE and upload. No React
+packages/client  HTTP with interceptors, session, token refresh, errors, SSE and upload. No React
 packages/ui      shadcn/ui components and the theme
 packages/admin   The application shell with login, menu and routing; lists, forms and other everyday parts
 ```
@@ -40,21 +40,72 @@ Business code goes in `apps`. `packages` never import code generated from a proj
 they can be copied between projects unchanged. [AGENTS.md](AGENTS.md) has the rules, the steps for a new
 feature, and what to know about the API.
 
-To make it yours, change the title in `apps/dash/src/main.tsx`, the logo in `apps/dash/src/assets`, and the colors in `packages/ui/src/theme.css`.
+| To change | Go to |
+|---|---|
+| The title and the login page | `apps/dash/src/main.tsx` |
+| The logo, and the colors that follow it | `apps/dash/src/assets`, `packages/ui/src/theme.css` |
+| The menu and the first page after login | `apps/dash/src/routes.tsx` |
+| What each role sees | `apps/dash/src/acl.ts` |
+| Headers, logs and error codes of every request, and the timeout | `apps/dash/src/api/index.ts` |
+| The version of a dependency | The catalog in `pnpm-workspace.yaml` |
+
+## A list and a form in one file
+
+```tsx
+export const suppliers = createCrud({
+  key: "suppliers",
+  title: "Suppliers",
+  name: "supplier",
+  filters: { search: { type: "search", label: "Search suppliers" } },
+  api: { list, get, create, update, remove },   // calls of the generated client
+  record: { header: "Supplier", id: (row) => row.id, title: (row) => row.name },
+  columns: [{ header: "City", cell: (row) => row.city }],
+  form: {
+    schema: z.object({ name: z.string().min(1, "Enter a name"), city: z.string() }),
+    values: (row) => ({ name: row?.name ?? "", city: row?.city ?? "" }),
+    fields: { name: <TextField label="Name" />, city: <TextField label="City" /> },
+  },
+});
+```
+
+This makes three pages: the list with its filters in one line, sorting and paging; the form for a new
+record; and the page of a record, which is the same form with a Delete button. `crudPages` puts them into
+`routes.tsx`. What the API cannot do is not offered. [AGENTS.md](AGENTS.md#createcrud) explains the options.
+
+## Interceptors
+
+`apps/dash/src/api/index.ts` has the list that every call passes through:
+
+```ts
+const interceptors: HttpInterceptor[] = [
+  { onRequest: ({ headers }) => void headers.set("X-Tenant", currentTenant()) },
+  {
+    onError: (error) => {
+      if (error instanceof ApiError && error.code === PLAN_EXPIRED) location.hash = "#/billing";
+    },
+  },
+];
+```
+
+The token, its refresh and the second try after a 401 are already taken care of below them. `createHttp`
+returns an ordinary axios instance, for the rare case that needs more.
 
 ## Ready-made parts
 
-`pnpm dev` has an Examples page in the menu, with pretend data and the code in
-`apps/dash/src/features/examples`. Production builds leave it out. It shows
+`pnpm dev` has two examples in the menu, with pretend data and the code in
+`apps/dash/src/features/examples`. Production builds leave them out. "Quick CRUD" is made by `createCrud`.
+"Examples" is written by hand and shows
 
-- lists with search, select and date filters, sorting, column choice, bulk actions, row menus and CSV
-  export, all kept in the URL where a link should keep them;
+- lists with search, select and date filters, sorting, column choice, bulk actions, row menus, automatic
+  refresh and CSV export, all kept in the URL where a link should keep them;
 - forms with a Zod schema and fields for text, passwords, numbers, choices, options from the server,
-  dates, tags, images and repeated rows, which warn before unsaved changes are lost;
-- status badges, switches that save at once, copy buttons, tabs, and dialogs that ask for a reason.
+  dates, tags, JSON, repeated rows, and pictures and files that are chosen, dropped or pasted, which warn
+  before unsaved changes are lost;
+- pictures that open in full size, bar charts, status badges, switches that save at once, copy buttons,
+  tabs, and dialogs that ask for a reason.
 
-[AGENTS.md](AGENTS.md#ready-made-parts) lists them all. Delete the directory and its entry in
-`routes.tsx` when you no longer need it.
+[AGENTS.md](AGENTS.md#ready-made-parts) lists them all. Delete the directory and `examples` in
+`routes.tsx` when you no longer need them.
 
 ## The application shell
 
@@ -70,7 +121,8 @@ createAdminApp({
 }).mount("#root");
 ```
 
-It brings the menu, a page search (⌘K or Ctrl+K), the theme choice, the login page and the permission checks.
+It brings the menu, a page search (⌘K or Ctrl+K), the theme choice, the login page and the permission
+checks. When a new build has been deployed, open tabs offer to reload.
 
 A second dashboard is another directory in `apps` with its own API client, permissions and pages. Pass
 `loginPage` to replace the login page, or build a different arrangement from the exported parts.
@@ -99,6 +151,17 @@ before you run `make gen/dts`. Both paths are under `apps/dash/src`.
 
 The styles need a browser from 2024 or later (Chrome 123, Firefox 120, Safari 17.5), because the theme
 uses `light-dark()`.
+
+## Take over a newer version
+
+Projects are copies of this template. As long as yours has not changed `packages`:
+
+1. Replace `packages`, `AGENTS.md`, which describes it, and `apps/dash/scripts` with the new ones.
+2. Copy the versions that changed in the catalog of `pnpm-workspace.yaml`, and compare
+   `apps/dash/package.json` and `apps/dash/src/api/index.ts`, which connects the generated client.
+3. Run `pnpm install`, `pnpm gen:api`, `pnpm check` and `pnpm build`. The type check points at what moved.
+
+The rest of `apps/dash` is yours. Pick from it what you like.
 
 ## License
 
