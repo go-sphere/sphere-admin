@@ -1,11 +1,11 @@
 ---
 name: add-page
-description: Add or change an admin page in this dashboard - a list, a form, a record's page, charts or settings - from the generated API client to the menu entry, and check it. Use when asked for a new page, a CRUD screen, a menu entry, a permission for a page, or 新增页面, 生成 CRUD 页面, 后台页面, 加菜单, 加权限. Not for changing the API itself, and not for merging a newer version of the template - that is upgrade-template.
+description: Add or change an admin page in a project made from the sphere-admin template - a list, a form, a record's page, charts or settings - from the generated API client to the menu entry, and check it. Use when asked for a new page, a CRUD screen, a menu entry, a permission for a page, or 新增页面, 生成 CRUD 页面, 后台页面, 加菜单, 加权限. Not for changing the API itself, and not for merging a newer version of the template - that is upgrade-template.
 ---
 
 # Add a page
 
-`AGENTS.md` in the root of this repository has the rules, the parts and the facts about the API. Read it in
+`AGENTS.md` in the root of the project has the rules, the parts and the facts about the API. Read it in
 full first. This file has the order of the work, and repeats none of that.
 
 ## 1. Know what the API offers

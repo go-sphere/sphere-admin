@@ -39,7 +39,7 @@ which owns login, guards, routing, messages and the notice about a new build. A 
 a part of the frame that only this project has, `createAdminApp` takes `slots`, `publicPages`, `wrapper`,
 `loginPage`, `session.permissions` and `locale`; `apps/playground/src/main.tsx` uses most of them.
 
-The skill `.agents/skills/add-page` leads through the work with the checks in between. `upgrade-template` beside
+The skill `skills/add-page` leads through the work with the checks in between. `upgrade-template` beside
 it merges a newer version of the template.
 
 | The page | Start with | Look at |

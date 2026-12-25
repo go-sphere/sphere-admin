@@ -60,8 +60,13 @@ Business code goes in `apps`. `packages` never import from there, so a project c
 and [merge newer versions](docs/UPGRADING.md). [AGENTS.md](AGENTS.md) has the rules, the steps for a new
 feature, and what to know about the API.
 
-Coding agents find two skills in `.agents/skills`, which `.claude/skills` links to: `add-page` makes a page from
-the generated API client up to its menu entry, and `upgrade-template` merges a newer version.
+There are two skills for coding agents in `skills`: `add-page` makes a page from the generated API client up to its
+menu entry, and `upgrade-template` merges a newer version. Agents find them in a clone by themselves, through the links
+in `.agents/skills` and `.claude/skills`. A project without them can install them:
+
+```sh
+npx skills add go-sphere/sphere-admin
+```
 
 | To change | Go to |
 |---|---|

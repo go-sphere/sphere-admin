@@ -119,7 +119,7 @@ Users log in once more, because a stored session without permissions is not used
 - `menu: false` for a page without a menu entry. The page search still finds it.
 - `session.permissions`: a function that says what a user may do, from the token or by asking the server, for a
   backend that does not send it with the tokens.
-- Skills for coding agents in `.agents/skills`: `add-page` and `upgrade-template`.
+- Skills for coding agents in `skills`: `add-page` and `upgrade-template`.
 - `slots`: your own parts in the account menu, above the menu and beside the title.
 - `wrapper`: a component around all pages, for contexts of your own.
 - `locale`: the language of everything in `packages`. `en` and `zhCN` are included.

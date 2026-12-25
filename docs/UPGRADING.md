@@ -2,7 +2,7 @@
 
 A project is a clone of this repository that keeps its history. A newer version is an ordinary
 `git merge`: Git knows which lines you changed and which ones the template changed, and asks only where
-both did. A coding agent can do it with the skill `.agents/skills/upgrade-template`, which follows this page.
+both did. A coding agent can do it with the skill `skills/upgrade-template`, which follows this page.
 
 ## Start a project
 
