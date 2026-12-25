@@ -10,6 +10,11 @@ Vite, in a pnpm workspace. The usual list with a form comes from one definition;
 React that calls the generated API client and puts ready-made parts together. Both use the same parts, so a
 page can move from one to the other.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.webp">
+  <img src="docs/images/overview-light.webp" alt="The overview page: number of requests, failures, latency and logged problems, a bar chart of the requests per minute, the busiest routes and the latest problems">
+</picture>
+
 ## Start a project
 
 Clone this repository and keep its history. `-o template` leaves the name `origin` for your own repository:
@@ -135,6 +140,11 @@ The token, its refresh and the second try after a 401 are already taken care of 
   before unsaved changes are lost;
 - pictures that open in full size, bar charts, status badges, switches that save at once, copy buttons,
   tabs, and dialogs that ask for a reason.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/products-dark.webp">
+  <img src="docs/images/products-light.webp" alt="The products page of the playground: a table with search, filters, sorting, pictures and switches, and a bar with actions for two selected rows">
+</picture>
 
 [AGENTS.md](AGENTS.md#ready-made-parts) lists them all. Delete `apps/playground` when you
 no longer need it.
