@@ -1,4 +1,4 @@
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { DataTable } from "./data-table";
 import { SearchFilter, SelectFilter, useFilters } from "./filters";
@@ -32,12 +32,16 @@ function Items({
   const filters = useFilters(["search", "kind"]);
   const sort = useSort();
   const { search } = filters.values;
-  const list = usePagedList(["items", filters.values, sort.orderBy], async (params) => {
-    load({ ...params, search, order_by: sort.orderBy });
-    const found = items.filter(({ name }) => name.includes(search));
-    const start = params.page * params.page_size;
-    return { rows: found.slice(start, start + params.page_size), total: found.length };
-  });
+  const list = usePagedList(
+    ["items", filters.values, sort.orderBy],
+    async (params) => {
+      load({ ...params, search, order_by: sort.orderBy });
+      const found = items.filter(({ name }) => name.includes(search));
+      const start = params.page * params.page_size;
+      return { rows: found.slice(start, start + params.page_size), total: found.length };
+    },
+    { autoRefresh: true },
+  );
   return (
     <DataTable
       {...list}
@@ -69,6 +73,10 @@ function Items({
     />
   );
 }
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 test("a search waits for a pause, goes back to the first page and can be reset", async () => {
   const load = vi.fn();
@@ -149,4 +157,25 @@ test("another page size starts at the first page", async () => {
   await page.getByRole("option", { name: "50 / page" }).click();
   await expect.element(page.getByText("45 total")).toBeVisible();
   expect(router.state.location.search).toBe("?size=50");
+});
+
+test("a list can refresh by itself, and says when that fails", async () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  const load = vi.fn();
+  await renderPage(<Items load={load} />);
+  await page.getByRole("button", { name: "Refresh automatically" }).click();
+  await page.getByRole("menuitemradio", { name: "Every 30 s" }).click();
+  await expect.element(page.getByRole("button", { name: "Refreshes every 30 s" })).toBeVisible();
+  expect(localStorage.getItem("sphere-refresh:/items")).toBe("30");
+  expect(load).toHaveBeenCalledTimes(1);
+
+  vi.advanceTimersByTime(30_000);
+  await expect.poll(() => load.mock.calls.length).toBe(2);
+  load.mockImplementation(() => {
+    throw new Error("Offline");
+  });
+  await expect.element(page.getByRole("button", { name: "Refresh", exact: true })).toBeEnabled();
+  vi.advanceTimersByTime(30_000);
+  await expect.element(page.getByText("Could not refresh")).toBeVisible();
+  await expect.element(page.getByText("Item 1", { exact: true })).toBeVisible();
 });

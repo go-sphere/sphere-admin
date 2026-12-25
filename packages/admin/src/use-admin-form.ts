@@ -6,7 +6,7 @@ import {
   DateField,
   fieldContext,
   formContext,
-  ImageField,
+  JsonField,
   MultiComboboxField,
   NumberField,
   PasswordField,
@@ -18,6 +18,7 @@ import {
   TextareaField,
   TextField,
 } from "./fields";
+import { FilesField, ImageField, ImagesField } from "./upload-fields";
 
 const { useAppForm } = createFormHook({
   fieldContext,
@@ -36,6 +37,9 @@ const { useAppForm } = createFormHook({
     DateField,
     TagsField,
     ImageField,
+    ImagesField,
+    FilesField,
+    JsonField,
     RowsField,
   },
   formComponents: {},

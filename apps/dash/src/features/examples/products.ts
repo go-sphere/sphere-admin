@@ -1,4 +1,4 @@
-import type { StatusMap } from "@sphere/admin";
+import type { StatusMap, UploadedFile } from "@sphere/admin";
 
 // A pretend server in memory, so that the examples work without a backend. A real feature calls
 // unwrap(api.xxx()) in these places.
@@ -15,6 +15,8 @@ export interface Product {
   id: number;
   name: string;
   image: string;
+  photos: string[];
+  documents: UploadedFile[];
   status: ProductStatus;
   categoryId: number;
   price: number;
@@ -27,6 +29,8 @@ export interface Product {
   releasedAt: number | null;
   links: { label: string; url: string }[];
   description: string;
+  /** JSON. */
+  attributes: string;
   createdAt: number;
 }
 
@@ -50,11 +54,20 @@ const statuses = Object.keys(productStatus) as ProductStatus[];
 const adjectives = ["Quiet", "Bright", "Folding", "Heavy", "Little", "Northern", "Plain"];
 const nouns = ["lantern", "backpack", "kettle", "notebook", "speaker", "jacket", "clock", "stool"];
 
+/** A drawing in place of a photo. */
+function draw(hue: number): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720"><rect width="960" height="720" fill="hsl(${hue} 35% 82%)"/><circle cx="480" cy="330" r="190" fill="hsl(${hue} 40% 58%)"/><rect y="560" width="960" height="160" fill="hsl(${hue} 30% 70%)"/></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
 const now = Math.floor(Date.now() / 1000);
 let products: Product[] = Array.from({ length: 137 }, (_, index) => ({
   id: index + 1,
   name: `${adjectives[index % adjectives.length]} ${nouns[index % nouns.length]}`,
-  image: "",
+  // Some have no picture, as in real data.
+  image: index % 5 === 4 ? "" : draw((index * 47) % 360),
+  photos: index % 5 === 4 ? [] : [0, 40, 80].map((turn) => draw((index * 47 + turn) % 360)),
+  documents: [],
   // Mostly healthy, as real data would be.
   status: statuses[index % 9] ?? "on_sale",
   categoryId: (index % categories.length) + 1,
@@ -68,6 +81,7 @@ let products: Product[] = Array.from({ length: 137 }, (_, index) => ({
   releasedAt: now - index * DAY,
   links: [],
   description: "",
+  attributes: '{"color":"oak","size":{"width":40,"height":62}}',
   createdAt: now - Math.floor(index * DAY * 0.7),
 }));
 
@@ -124,9 +138,10 @@ export function updateProducts(ids: number[], change: Partial<Product>) {
   return answer(null);
 }
 
-export function deleteProducts(ids: number[]) {
-  products = products.filter((product) => !ids.includes(product.id));
-  return answer(null);
+export async function deleteProduct(id: number) {
+  await answer(null);
+  if (id % 10 === 0) throw new Error("It is part of an open order");
+  products = products.filter((product) => product.id !== id);
 }
 
 const search = (list: Named[], text: string) =>
@@ -137,5 +152,15 @@ export const searchSuppliers = (text: string) => search(suppliers, text);
 export const categoryName = (id: number) => categories.find((one) => one.id === id)?.name ?? "—";
 export const supplierName = (id: number) => suppliers.find((one) => one.id === id)?.name ?? "—";
 
+/** Units sold in each month of this year and the last. */
+export const productSales = (id: number) =>
+  answer(
+    Array.from({ length: 12 }, (_, month) => ({
+      month,
+      thisYear: 40 + ((id * 31 + month * 17) % 60) + month * 3,
+      lastYear: 35 + ((id * 13 + month * 23) % 55),
+    })),
+  );
+
 /** Stands in for uploadFile and shows the file from memory. */
-export const uploadImage = (file: File) => answer(URL.createObjectURL(file));
+export const upload = (file: File) => answer(URL.createObjectURL(file));

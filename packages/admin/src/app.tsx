@@ -11,6 +11,7 @@ import { AuthProvider, RequireAuth, RequirePermission } from "./auth";
 import { createQueryClient, errorMessage } from "./query";
 import { NotFound, RouteError } from "./status";
 import { applyTheme, useTheme } from "./theme";
+import { useUpdateNotice } from "./update-notice";
 
 /** Imports a page when it is first opened. */
 export type LoadPage = () => Promise<ComponentType>;
@@ -73,6 +74,7 @@ export function createAdminApp<P extends string>(options: AdminAppOptions<P>) {
 }
 
 function Messages() {
+  useUpdateNotice();
   return <Toaster position="top-center" theme={useTheme().theme} />;
 }
 

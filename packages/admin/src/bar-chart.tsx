@@ -29,11 +29,20 @@ export function Legend({ series }: { series: Series[] }) {
 
 const total = (bar: Bar) => bar.values.reduce((sum, value) => sum + value, 0);
 
-/** Stacked bars over time. Hovering, or the arrow keys, shows the numbers of one bar. */
-export function BarChart(props: { label: string; series: Series[]; bars: Bar[]; ticks?: number }) {
-  const { label, series, bars, ticks: labelCount = 6 } = props;
+/** Bars over time. Hovering, or the arrow keys, shows the numbers of one bar. */
+export function BarChart(props: {
+  label: string;
+  series: Series[];
+  bars: Bar[];
+  ticks?: number;
+  /** Puts the series side by side to compare them. Without it they add up to one bar. */
+  grouped?: boolean;
+}) {
+  const { label, series, bars, ticks: labelCount = 6, grouped = false } = props;
   const [active, setActive] = useState<number | null>(null);
-  const ticks = niceTicks(Math.max(...bars.map(total)));
+  const ticks = niceTicks(
+    Math.max(...bars.map((bar) => (grouped ? Math.max(...bar.values) : total(bar)))),
+  );
   const top = ticks.at(-1) ?? 1;
   const every = Math.ceil(bars.length / labelCount);
   const shown = active === null ? undefined : bars[active];
@@ -89,7 +98,8 @@ export function BarChart(props: { label: string; series: Series[]; bars: Bar[]; 
               <div
                 key={bar.label}
                 className={cn(
-                  "flex min-w-0 flex-1 flex-col-reverse px-px",
+                  "flex min-w-0 flex-1",
+                  grouped ? "items-end justify-center gap-px px-px" : "flex-col-reverse px-px",
                   index === active && "bg-accent",
                 )}
                 onPointerEnter={() => setActive(index)}
@@ -97,7 +107,11 @@ export function BarChart(props: { label: string; series: Series[]; bars: Bar[]; 
                 {bar.values.map((value, position) => (
                   <div
                     key={series[position]?.label}
-                    className={cn("shrink-0 last:rounded-t-xs", series[position]?.color)}
+                    className={cn(
+                      "shrink-0",
+                      grouped ? "min-w-0 max-w-5 flex-1 rounded-t-xs" : "last:rounded-t-xs",
+                      series[position]?.color,
+                    )}
                     // A few errors among thousands of requests stay visible.
                     style={{ height: `${(value / top) * 100}%`, minHeight: value > 0 ? 2 : 0 }}
                   />
@@ -120,7 +134,7 @@ export function BarChart(props: { label: string; series: Series[]; bars: Bar[]; 
                 "No data"
               ) : (
                 <>
-                  <div className="font-semibold text-lg">{total(shown)}</div>
+                  {!grouped && <div className="font-semibold text-lg">{total(shown)}</div>}
                   {series.map(({ label: name, color }, position) => (
                     <div key={name} className="flex items-center gap-1.5">
                       <span className={cn("size-2 rounded-xs", color)} />
@@ -135,7 +149,10 @@ export function BarChart(props: { label: string; series: Series[]; bars: Bar[]; 
         </div>
         <div className="mt-2 flex h-4" aria-hidden="true">
           {bars.map((bar, index) => (
-            <span key={bar.label} className="flex-1 overflow-visible whitespace-nowrap">
+            <span
+              key={bar.label}
+              className={cn("flex-1 overflow-visible whitespace-nowrap", grouped && "text-center")}
+            >
               {index % every === 0 && bar.label}
             </span>
           ))}

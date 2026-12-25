@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatRelative } from "./format";
+import { formatBytes, formatRelative } from "./format";
 
 test.each([
   [0, "just now"],
@@ -10,4 +10,14 @@ test.each([
   [-40 * 86400, "last mo."],
 ])("describes a distance of %d seconds", (distance, text) => {
   expect(formatRelative(1_000_000_000 + distance, 1_000_000_000)).toBe(text);
+});
+
+test.each([
+  [0, "0 B"],
+  [1023, "1023 B"],
+  [1536, "1.5 KB"],
+  [5 * 1024 ** 2, "5.0 MB"],
+  [20 * 1024 ** 2, "20 MB"],
+])("writes %d bytes as %s", (bytes, text) => {
+  expect(formatBytes(bytes)).toBe(text);
 });

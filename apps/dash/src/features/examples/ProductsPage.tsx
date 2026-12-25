@@ -12,11 +12,13 @@ import {
   parseDateRange,
   RowActions,
   RowLink,
+  runAll,
   SaveSwitch,
   SearchFilter,
   SelectFilter,
   StatusBadge,
   statusOptions,
+  Thumbnail,
   TimeAgo,
   useFilters,
   usePagedList,
@@ -29,7 +31,7 @@ import { Download, Package, Pencil, Plus, Trash2 } from "lucide-react";
 import { Link } from "react-router";
 import {
   categoryName,
-  deleteProducts,
+  deleteProduct,
   listProducts,
   type Product,
   productStatus,
@@ -60,7 +62,13 @@ export function ProductsPage() {
     created_to: range.to,
     order_by: sort.orderBy,
   };
-  const list = usePagedList(["products", request], (page) => listProducts({ ...page, ...request }));
+  const list = usePagedList(
+    ["products", request],
+    (page) => listProducts({ ...page, ...request }),
+    {
+      autoRefresh: true,
+    },
+  );
 
   const reload = () => queryClient.invalidateQueries({ queryKey: ["products"] });
   async function update(products: Product[], change: Partial<Product>) {
@@ -71,8 +79,7 @@ export function ProductsPage() {
     await reload();
   }
   async function remove(products: Product[]) {
-    await deleteProducts(products.map(({ id }) => id));
-    await reload();
+    await runAll(products, ({ id }) => deleteProduct(id)).finally(reload);
   }
 
   const exportAll = useMutation({
@@ -87,10 +94,13 @@ export function ProductsPage() {
       header: "Product",
       sortBy: "name",
       cell: (product) => (
-        <>
-          <RowLink to={`/examples/${product.id}`}>{product.name}</RowLink>
-          <div className="text-muted-foreground text-xs">{categoryName(product.categoryId)}</div>
-        </>
+        <div className="flex items-center gap-3">
+          <Thumbnail src={product.image} alt={product.name} className="size-10" />
+          <div>
+            <RowLink to={`/examples/${product.id}`}>{product.name}</RowLink>
+            <div className="text-muted-foreground text-xs">{categoryName(product.categoryId)}</div>
+          </div>
+        </div>
       ),
     },
     {

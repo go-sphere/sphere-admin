@@ -24,8 +24,8 @@ import { type AnyFormApi, useSelector } from "@tanstack/react-form";
 import { useIsMutating } from "@tanstack/react-query";
 import { type ComponentProps, type FormEvent, type ReactNode, useRef } from "react";
 import { Link, useBeforeUnload, useBlocker } from "react-router";
-import { UPLOAD_KEY } from "./fields";
 import { listPath } from "./pagination";
+import { UPLOAD_KEY } from "./upload-fields";
 
 /** Saves the form, or goes to the first field that is wrong. The promise says whether it was saved. */
 async function submit(form: AnyFormApi, event: FormEvent<HTMLFormElement>): Promise<boolean> {

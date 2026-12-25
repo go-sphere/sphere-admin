@@ -2,6 +2,7 @@ import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { z } from "zod";
 import { FieldGrid, FormCard, FormDialog } from "./form";
+import { jsonProblem } from "./json";
 import { renderPage } from "./test-app";
 import { useAdminForm } from "./use-admin-form";
 
@@ -194,4 +195,35 @@ test("a dialog stays open when saving fails and closes when it works", async () 
   await expect.element(page.getByLabelText("Reason")).toHaveValue("late");
   await reject.click();
   await expect.poll(() => document.title).toBe("false");
+});
+
+function Json({ onSave }: { onSave: (values: { config: string }) => Promise<unknown> }) {
+  const form = useAdminForm({
+    defaultValues: { config: '{"a":1,}' },
+    schema: z.object({
+      config: z.string().superRefine((text, context) => {
+        const problem = jsonProblem(text);
+        if (problem) context.addIssue(problem);
+      }),
+    }),
+    onSave,
+  });
+  return (
+    <FormCard form={form} cancelTo="/elsewhere">
+      <form.AppField name="config">{(field) => <field.JsonField label="Config" />}</form.AppField>
+    </FormCard>
+  );
+}
+
+test("JSON is checked by the schema and indented on demand", async () => {
+  const onSave = vi.fn(async (_: { config: string }) => {});
+  await renderPage(<Json onSave={onSave} />);
+  const format = page.getByRole("button", { name: "Format JSON" });
+  await expect.element(format).toBeDisabled();
+  await save.click();
+  await expect.element(page.getByText(/position 7/)).toBeVisible();
+  await userEvent.fill(page.getByLabelText("Config"), '{"a":1}');
+  await format.click();
+  await save.click();
+  await expect.poll(() => onSave.mock.calls[0]?.[0]).toEqual({ config: '{\n  "a": 1\n}' });
 });

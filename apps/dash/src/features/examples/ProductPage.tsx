@@ -1,28 +1,39 @@
 import {
   BackLink,
+  BarChart,
   CodeBlock,
   CopyButton,
   Facts,
   FormDialog,
   formatDate,
   formatTime,
+  Legend,
   PageHeader,
   PageTabs,
   Panel,
   QueryView,
+  type Series,
   StatusBadge,
+  Thumbnail,
   useAdminForm,
 } from "@sphere/admin";
 import { Alert, AlertDescription, AlertTitle } from "@sphere/ui/alert";
 import { Badge } from "@sphere/ui/badge";
 import { Button } from "@sphere/ui/button";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
-import { categoryName, type Product, productStatus, saveProduct, supplierName } from "./products";
+import {
+  categoryName,
+  type Product,
+  productSales,
+  productStatus,
+  saveProduct,
+  supplierName,
+} from "./products";
 import { useProduct } from "./useProduct";
 
 /** One record: its state above, then tabs whose content has grown too long for one page. */
@@ -53,6 +64,11 @@ export function ProductPage() {
             <PageTabs
               tabs={[
                 { value: "details", label: "Details", content: <Details product={product} /> },
+                {
+                  value: "sales",
+                  label: "Sales",
+                  content: <Sales id={product.id} />,
+                },
                 {
                   value: "data",
                   label: "Raw data",
@@ -86,6 +102,23 @@ function Details({ product }: { product: Product }) {
             ),
           },
           { label: "Status", value: <StatusBadge map={productStatus} value={product.status} /> },
+          {
+            label: "Photos",
+            value: product.photos.length ? (
+              <div className="flex flex-wrap gap-2">
+                {product.photos.map((photo, index) => (
+                  <Thumbnail
+                    key={photo}
+                    src={photo}
+                    alt={`photo ${index + 1}`}
+                    gallery={product.photos}
+                  />
+                ))}
+              </div>
+            ) : (
+              "—"
+            ),
+          },
           { label: "Suppliers", value: product.supplierIds.map(supplierName).join(", ") || "—" },
           {
             label: "Tags",
@@ -102,6 +135,35 @@ function Details({ product }: { product: Product }) {
         ]}
       />
     </Panel>
+  );
+}
+
+const sales: Series[] = [
+  { label: "Last year", color: "bg-chart" },
+  { label: "This year", color: "bg-primary" },
+];
+const monthName = new Intl.DateTimeFormat("en", { month: "short" });
+
+/** Two series side by side. */
+function Sales({ id }: { id: number }) {
+  const query = useQuery({ queryKey: ["products", id, "sales"], queryFn: () => productSales(id) });
+  return (
+    <QueryView query={query}>
+      {(months) => (
+        <Panel title="Units sold" aside={<Legend series={sales} />}>
+          <BarChart
+            grouped
+            label="Units sold by month"
+            series={sales}
+            ticks={12}
+            bars={months.map(({ month, lastYear, thisYear }) => ({
+              label: monthName.format(new Date(2026, month)),
+              values: [lastYear, thisYear],
+            }))}
+          />
+        </Panel>
+      )}
+    </QueryView>
   );
 }
 

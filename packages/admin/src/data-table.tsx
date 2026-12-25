@@ -4,6 +4,9 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@sphere/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@sphere/ui/select";
@@ -14,6 +17,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import {
   ArrowDown,
   ArrowUp,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronsUpDown,
@@ -25,6 +29,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { useLocation } from "react-router";
+import { type AutoRefresh, REFRESH_INTERVALS } from "./auto-refresh";
 import { FilterBar, type Filters } from "./filters";
 import { IconButton } from "./icon-button";
 import { PAGE_SIZE, PAGE_SIZES, type Pagination } from "./pagination";
@@ -56,6 +61,8 @@ export interface DataTableProps<T> {
   columns: readonly Column<T>[];
   rowKey: (row: T) => RowKey;
   pagination: Pagination;
+  /** From usePagedList with autoRefresh. Adds the choice of an interval. */
+  autoRefresh?: AutoRefresh;
   /** Shown instead of the table when the list has no rows at all. */
   empty: ReactNode;
   /** From useFilters, with their controls in `toolbar`. */
@@ -181,8 +188,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
           <Pager
             pagination={pagination}
             total={data.total}
-            refreshing={query.isFetching}
-            onRefresh={query.refetch}
+            query={query}
+            autoRefresh={props.autoRefresh}
           />
         )}
       </>
@@ -298,10 +305,10 @@ function useColumns<T>(all: readonly Column<T>[]) {
 function Pager(props: {
   pagination: Pagination;
   total: number;
-  refreshing: boolean;
-  onRefresh: () => void;
+  query: Pick<UseQueryResult, "isFetching" | "isError" | "refetch">;
+  autoRefresh?: AutoRefresh;
 }) {
-  const { pagination, total, refreshing, onRefresh } = props;
+  const { pagination, total, query, autoRefresh } = props;
   const { page, pageSize, setPage, setPageSize } = pagination;
   const last = Math.max(0, Math.ceil(total / pageSize) - 1);
   // Deleting the last row of the last page leaves the URL past the end.
@@ -320,11 +327,18 @@ function Pager(props: {
         variant="ghost"
         size="icon-sm"
         aria-label="Refresh"
-        disabled={refreshing}
-        onClick={onRefresh}
+        disabled={query.isFetching}
+        onClick={() => query.refetch()}
       >
-        <RefreshCw className={cn(refreshing && "animate-spin")} />
+        <RefreshCw className={cn(query.isFetching && "animate-spin")} />
       </Button>
+      {autoRefresh && <RefreshMenu {...autoRefresh} />}
+      {query.isError && (
+        <span role="status" className="ml-1 flex items-center gap-1.5 text-warning">
+          <TriangleAlert className="size-4" />
+          Could not refresh
+        </span>
+      )}
       {total > PAGE_SIZE && (
         <Select value={String(pageSize)} onValueChange={(size) => setPageSize(Number(size))}>
           <SelectTrigger size="sm" aria-label="Rows per page" className="ml-auto max-sm:hidden">
@@ -365,5 +379,41 @@ function Pager(props: {
         </div>
       )}
     </div>
+  );
+}
+
+const seconds = (every: number) => (every < 60 ? `${every} s` : `${every / 60} min`);
+
+function RefreshMenu({ every, setEvery }: AutoRefresh) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="-ml-1 gap-1 px-1.5!"
+          aria-label={every ? `Refreshes every ${seconds(every)}` : "Refresh automatically"}
+        >
+          {every > 0 && seconds(every)}
+          <ChevronDown />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        <DropdownMenuLabel className="text-muted-foreground text-xs">
+          Refresh automatically
+        </DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={String(every)}
+          onValueChange={(choice) => setEvery(Number(choice))}
+        >
+          <DropdownMenuRadioItem value="0">Off</DropdownMenuRadioItem>
+          {REFRESH_INTERVALS.map((interval) => (
+            <DropdownMenuRadioItem key={interval} value={String(interval)}>
+              Every {seconds(interval)}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

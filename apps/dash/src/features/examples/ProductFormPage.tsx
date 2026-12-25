@@ -3,6 +3,7 @@ import {
   FieldGrid,
   FormCard,
   FormSection,
+  jsonProblem,
   PageHeader,
   QueryView,
   statusOptions,
@@ -22,7 +23,7 @@ import {
   searchCategories,
   searchSuppliers,
   supplierName,
-  uploadImage,
+  upload,
 } from "./products";
 import { useProduct } from "./useProduct";
 
@@ -57,6 +58,8 @@ export function EditProductPage() {
 const schema = z.object({
   name: z.string().trim().min(1, "Enter a name"),
   image: z.string(),
+  photos: z.array(z.string()),
+  documents: z.array(z.object({ name: z.string(), url: z.string() })),
   status: z.enum(Object.keys(productStatus) as ProductStatus[]),
   categoryId: z.number("Choose a category"),
   price: z.number("Enter a price").positive("The price must be above 0"),
@@ -71,7 +74,13 @@ const schema = z.object({
     z.object({ label: z.string().trim().min(1, "Enter a label"), url: z.url("Enter a full URL") }),
   ),
   description: z.string().max(500, "At most 500 characters"),
+  attributes: z.string().superRefine((text, context) => {
+    const problem = jsonProblem(text);
+    if (problem) context.addIssue(problem);
+  }),
 });
+
+const MB = 1024 ** 2;
 
 const toOptions = (list: Named[]) => list.map(({ id, name }) => ({ value: id, label: name }));
 
@@ -83,6 +92,8 @@ function ProductForm({ product, cancelTo }: { product?: Product; cancelTo: strin
     defaultValues: {
       name: product?.name ?? "",
       image: product?.image ?? "",
+      photos: product?.photos ?? [],
+      documents: product?.documents ?? [],
       status: product?.status ?? "draft",
       categoryId: product?.categoryId ?? null,
       price: product?.price ?? null,
@@ -95,6 +106,7 @@ function ProductForm({ product, cancelTo }: { product?: Product; cancelTo: strin
       releasedAt: product?.releasedAt ?? null,
       links: product?.links ?? [],
       description: product?.description ?? "",
+      attributes: product?.attributes ?? "{}",
     },
     schema,
     onSave: async (values) => {
@@ -125,10 +137,22 @@ function ProductForm({ product, cancelTo }: { product?: Product; cancelTo: strin
             )}
           </form.AppField>
           <form.AppField name="image">
-            {(field) => <field.ImageField label="Image" upload={uploadImage} />}
+            {(field) => <field.ImageField label="Image" upload={upload} maxSize={5 * MB} />}
           </form.AppField>
           <form.AppField name="tags">
             {(field) => <field.TagsField label="Tags" description="Press Enter after each one." />}
+          </form.AppField>
+          <form.AppField name="photos">
+            {(field) => (
+              <field.ImagesField
+                wide
+                label="Photos"
+                description="Up to 6. You can also drop or paste them here."
+                upload={upload}
+                max={6}
+                maxSize={5 * MB}
+              />
+            )}
           </form.AppField>
           <form.AppField name="description">
             {(field) => <field.TextareaField label="Description" rows={4} wide />}
@@ -199,6 +223,20 @@ function ProductForm({ product, cancelTo }: { product?: Product; cancelTo: strin
                 }}
               />
             )}
+          </form.AppField>
+          <form.AppField name="documents">
+            {(field) => (
+              <field.FilesField
+                label="Documents"
+                description="PDF files of up to 20 MB."
+                upload={upload}
+                accept={{ "application/pdf": [".pdf"] }}
+                maxSize={20 * MB}
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="attributes">
+            {(field) => <field.JsonField label="Attributes" />}
           </form.AppField>
           <form.AppField name="links" mode="array">
             {(links) => (

@@ -5,6 +5,7 @@ import {
   EmptyState,
   formatTime,
   PageHeader,
+  runAll,
   usePagedList,
 } from "@sphere/admin";
 import { decodeJwt, unwrap } from "@sphere/client";
@@ -30,13 +31,9 @@ export function SessionsPage() {
 
   /** Not for the current session, which has to log out. */
   async function revokeAll(sessions: EntpbAdminSession[]) {
-    // Ends the others even when one fails, and shows in the list which are left.
-    const results = await Promise.allSettled(
-      sessions.map(({ id = 0 }) => unwrap(api.adminSessionDeleteDelete(id))),
+    await runAll(sessions, ({ id = 0 }) => unwrap(api.adminSessionDeleteDelete(id))).finally(() =>
+      queryClient.invalidateQueries({ queryKey: ["admin-sessions"] }),
     );
-    await queryClient.invalidateQueries({ queryKey: ["admin-sessions"] });
-    const failed = results.find((result) => result.status === "rejected");
-    if (failed) throw failed.reason;
   }
 
   async function revoke(id: number) {

@@ -17,28 +17,25 @@ import {
   InputGroupButton,
   InputGroupInput,
   InputGroupText,
+  InputGroupTextarea,
 } from "@sphere/ui/input-group";
 import { RadioGroup, RadioGroupItem } from "@sphere/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@sphere/ui/select";
-import { Spinner } from "@sphere/ui/spinner";
 import { Switch } from "@sphere/ui/switch";
 import { Textarea } from "@sphere/ui/textarea";
 import { cn } from "@sphere/ui/utils";
 import { createFormHookContexts } from "@tanstack/react-form";
-import { useMutation } from "@tanstack/react-query";
-import { Eye, EyeOff, ImageUp, Plus, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import { type ComponentProps, type ReactNode, useId, useState } from "react";
 import { Combobox, MultiCombobox, type OptionSource } from "./combobox";
 import { DatePicker } from "./date-picker";
+import { formatJson } from "./json";
 import type { Option } from "./options";
 import { TagsInput } from "./tags-input";
 
 export const { fieldContext, formContext, useFieldContext } = createFormHookContexts();
 
-/** Marks the uploads of a form. FormCard does not save while one is running. */
-export const UPLOAD_KEY = ["sphere-form-upload"];
-
-interface FieldProps {
+export interface FieldProps {
   label: string;
   description?: ReactNode;
   /** Spans both columns of a FieldGrid. */
@@ -46,7 +43,7 @@ interface FieldProps {
 }
 
 /** The field of the surrounding AppField, with the props that tie its control to label and error. */
-function useField<T>({ description }: Pick<FieldProps, "description">) {
+export function useField<T>({ description }: Pick<FieldProps, "description">) {
   const field = useFieldContext<T>();
   const id = useId();
   const errors: { message?: string }[] = field.state.meta.errors;
@@ -82,7 +79,7 @@ function Notes({ id, errors, description }: FieldState & Pick<FieldProps, "descr
 }
 
 /** Label, control, description and error of a field with one control. */
-function Frame(props: FieldProps & { state: FieldState; children: ReactNode }) {
+export function Frame(props: FieldProps & { state: FieldState; children: ReactNode }) {
   const { label, description, wide, state, children } = props;
   return (
     <Field data-invalid={state.invalid} className={cn(wide && wideClass)}>
@@ -94,7 +91,7 @@ function Frame(props: FieldProps & { state: FieldState; children: ReactNode }) {
 }
 
 /** The same for a field with a control per option, which a legend names. */
-function GroupFrame(props: FieldProps & { state: FieldState; children: ReactNode }) {
+export function GroupFrame(props: FieldProps & { state: FieldState; children: ReactNode }) {
   const { label, description, wide, state, children } = props;
   return (
     <FieldSet className={cn("gap-3", wide && wideClass)} data-invalid={state.invalid}>
@@ -212,6 +209,41 @@ export function TextareaField({
         value={value}
         onChange={(event) => field.handleChange(event.target.value)}
       />
+    </Frame>
+  );
+}
+
+/** JSON as a string, with a button that indents it. The schema decides whether it has to be JSON. */
+export function JsonField({
+  label,
+  description,
+  wide,
+  className,
+  ...textarea
+}: FieldProps & Omit<ComponentProps<"textarea">, keyof FieldProps | "value" | "onChange">) {
+  const { field, value, control, ...state } = useField<string>({ description });
+  const formatted = formatJson(value);
+  return (
+    <Frame {...{ label, description, wide }} state={{ ...state, id: control.id }}>
+      <InputGroup>
+        <InputGroupTextarea
+          spellCheck={false}
+          {...textarea}
+          {...control}
+          className={cn("max-h-[60vh] min-h-40 font-mono text-[0.8125rem]", className)}
+          value={value}
+          onChange={(event) => field.handleChange(event.target.value)}
+        />
+        <InputGroupAddon align="block-end" className="border-t py-1.5!">
+          <InputGroupButton
+            className="ml-auto"
+            disabled={formatted === null || formatted === value}
+            onClick={() => formatted !== null && field.handleChange(formatted)}
+          >
+            Format JSON
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
     </Frame>
   );
 }
@@ -417,58 +449,6 @@ export function TagsField(props: FieldProps & { placeholder?: string; disabled?:
         {...{ placeholder, disabled, value }}
         onChange={(next) => field.handleChange(next)}
       />
-    </Frame>
-  );
-}
-
-/** The URL of an image, or "". A chosen file is uploaded at once; the form saves its URL. */
-export function ImageField(props: FieldProps & { upload: (file: File) => Promise<string> }) {
-  const { upload, ...frame } = props;
-  const { field, value, control, ...state } = useField<string>(frame);
-  const action = useMutation({
-    mutationKey: UPLOAD_KEY,
-    mutationFn: upload,
-    onSuccess: (url) => field.handleChange(url),
-  });
-  return (
-    <Frame {...frame} state={{ ...state, id: control.id }}>
-      <div className="flex items-center gap-4">
-        <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-secondary text-secondary-foreground">
-          {action.isPending ? (
-            <Spinner />
-          ) : value ? (
-            <img src={value} alt="" className="size-full object-cover" />
-          ) : (
-            <ImageUp className="size-5" />
-          )}
-        </span>
-        <input
-          {...control}
-          type="file"
-          accept="image/*"
-          className="peer sr-only"
-          disabled={action.isPending}
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            // Lets the user choose the same file again after a failure.
-            event.target.value = "";
-            if (file) action.mutate(file);
-          }}
-        />
-        <Button
-          asChild
-          variant="outline"
-          size="sm"
-          className="peer-focus-visible:border-ring peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50"
-        >
-          <label htmlFor={control.id}>{action.isPending ? "Uploading…" : "Choose image"}</label>
-        </Button>
-        {value && !action.isPending && (
-          <Button type="button" variant="ghost" size="sm" onClick={() => field.handleChange("")}>
-            Remove
-          </Button>
-        )}
-      </div>
     </Frame>
   );
 }

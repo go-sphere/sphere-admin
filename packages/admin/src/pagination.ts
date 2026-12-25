@@ -1,6 +1,7 @@
 import { keepPreviousData, type QueryKey, useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useLocation, useSearchParams } from "react-router";
+import { useAutoRefresh } from "./auto-refresh";
 import type { Page } from "./data-table";
 
 export const PAGE_SIZE = 20;
@@ -70,9 +71,17 @@ type LoadPage<T> = (params: { page: number; page_size: number }) => Promise<{
  * One page of a list, for DataTable: `<DataTable {...list} />`. Everything load uses apart from the
  * page belongs in key, which is also what a change of the data invalidates: `["orders", filters.values,
  * sort.orderBy]`. The API leaves out empty lists and zero totals, so load may return undefined for both.
+ *
+ * With autoRefresh the user can have the list reloaded every so often, while its tab is visible.
  */
-export function usePagedList<T>(key: QueryKey, load: LoadPage<T>) {
+export function usePagedList<T>(
+  key: QueryKey,
+  load: LoadPage<T>,
+  options: { autoRefresh?: boolean } = {},
+) {
   const pagination = usePagination();
+  const refresh = useAutoRefresh();
+  const autoRefresh = options.autoRefresh ? refresh : undefined;
   const { page, pageSize } = pagination;
   const query = useQuery({
     queryKey: [...key, "list", page, pageSize],
@@ -81,8 +90,9 @@ export function usePagedList<T>(key: QueryKey, load: LoadPage<T>) {
       return { rows, total };
     },
     placeholderData: keepPreviousData,
+    refetchInterval: autoRefresh?.every ? autoRefresh.every * 1000 : false,
   });
-  return { query, pagination };
+  return { query, pagination, autoRefresh };
 }
 
 /** Reads every page of a list, for an export or a select with all entries. */
