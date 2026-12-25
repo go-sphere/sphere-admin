@@ -1,4 +1,4 @@
-# Sphere Dashboard
+# Sphere Admin
 
 A small admin dashboard template for projects created from
 [sphere-layout](https://github.com/go-sphere/sphere-layout). It covers the whole `dash.v1` API: login
@@ -15,7 +15,7 @@ page can move from one to the other.
 Clone this repository and keep its history. `-o template` leaves the name `origin` for your own repository:
 
 ```sh
-git clone -o template https://github.com/go-sphere/sphere-dashboard my-dashboard
+git clone -o template https://github.com/go-sphere/sphere-admin my-dashboard
 cd my-dashboard
 git remote add origin <your repository>
 git push -u origin master
@@ -140,7 +140,7 @@ no longer need it.
 
 ```tsx
 createAdminApp({
-  title: "Sphere Dashboard",
+  title: "Sphere Admin",
   logo,
   session: { store: sessionStore, login, logout },
   pages,    // menu and routes, from routes.tsx
@@ -207,7 +207,7 @@ enough. `SPHERE_API` can be set there as well. The file is copied to `apps/dash/
 together with the client. Without `SPHERE_SWAGGER` the client is made from this copy, so it needs no backend.
 
 To put the dashboard into the binary of the backend, keep this repository beside it as
-`../sphere-dashboard`, or point `DASH_DIR` at it. Then, in the backend project:
+`../sphere-admin`, or point `DASH_DIR` at it. Then, in the backend project:
 
 ```sh
 make build/assets                     # build the dashboard and copy it into assets/dash

@@ -1,6 +1,6 @@
 ---
 name: upgrade-template
-description: Merge a newer version of the sphere-dashboard template into this project, adapt the project's own pages to what changed, and check the result. Use when asked to upgrade, update or sync the dashboard template, to resolve conflicts from such a merge, or 升级模板, 同步上游, 合并新版本 dashboard. Not for updating single npm packages, and not for the Go backend, which has a layout of its own.
+description: Merge a newer version of the sphere-admin template into this project, adapt the project's own pages to what changed, and check the result. Use when asked to upgrade, update or sync the dashboard template, to resolve conflicts from such a merge, or 升级模板, 同步上游, 合并新版本 dashboard. Not for updating single npm packages, and not for the Go backend, which has a layout of its own.
 ---
 
 # Upgrade the template

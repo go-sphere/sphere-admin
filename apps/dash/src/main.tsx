@@ -6,7 +6,7 @@ import { pages } from "./routes";
 import "./styles.css";
 
 createAdminApp({
-  title: "Sphere Dashboard",
+  title: "Sphere Admin",
   logo,
   session: { store: sessionStore, login, logout },
   pages,

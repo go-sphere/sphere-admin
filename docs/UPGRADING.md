@@ -14,12 +14,12 @@ have in common. A clone has that version in its history. A copy does not, so Git
 those of the template, and every file that differs becomes a conflict. The price is that `git log` of
 your project begins with the commits of the template.
 
-`npx degit go-sphere/sphere-dashboard my-dashboard` and the button "Use this template" on GitHub make such copies.
+`npx degit go-sphere/sphere-admin my-dashboard` and the button "Use this template" on GitHub make such copies.
 They are the simpler choice for a project that will never take over a newer version. If it might, write down the
 commit you copied:
 
 ```sh
-git ls-remote https://github.com/go-sphere/sphere-dashboard master
+git ls-remote https://github.com/go-sphere/sphere-admin master
 ```
 
 and connect the project after its first commit, as in
@@ -71,7 +71,7 @@ version it came from, and the next one shows the same conflicts again.
 A project that was copied, or whose merge was squashed, has to tell Git once which version it is based on:
 
 ```sh
-git remote add template https://github.com/go-sphere/sphere-dashboard
+git remote add template https://github.com/go-sphere/sphere-admin
 git fetch template --tags
 git merge -s ours --allow-unrelated-histories <the commit you copied>
 ```

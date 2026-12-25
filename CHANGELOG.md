@@ -21,6 +21,14 @@ Users log in once more, because a stored session without permissions is not used
 
 ### Changed
 
+- The repository is now `sphere-admin`; it was `sphere-dashboard`. GitHub forwards the old address. The packages, `apps/dash`
+  and the paths under `/dash` keep their names.
+
+  | Before | After |
+  |---|---|
+  | `template` is `https://github.com/go-sphere/sphere-dashboard` | `git remote set-url template https://github.com/go-sphere/sphere-admin` |
+  | `make build/assets` in the backend looks in `../sphere-dashboard` | It looks in `../sphere-admin`. Rename the directory, or set `DASH_DIR` |
+
 - The server says what a user may do. The table of roles in `apps/dash/src/acl.ts` is gone, and with it
   `Grants` and `isAllowed` of `@sphere/client`.
 
