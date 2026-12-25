@@ -87,7 +87,8 @@ test("a full field takes no more files until one is removed", async () => {
   await expect.element(page.getByRole("button", { name: "Remove Photos 2" })).toBeVisible();
   drop(page.getByLabelText("Photos").element(), image("3.png"), image("4.png"));
   await expect.element(page.getByText("Only one more file fits")).toBeVisible();
-  await userEvent.upload(page.getByLabelText("Photos"), [image("3.png")]);
+  // Not with userEvent.upload: the input goes away with the last picture, maybe before that is done.
+  drop(page.getByLabelText("Photos").element(), image("3.png"));
   await expect.element(page.getByRole("button", { name: "Remove Photos 3" })).toBeVisible();
   await expect.element(page.getByLabelText("Photos", { exact: true })).not.toBeInTheDocument();
   await page.getByRole("button", { name: "Remove Photos 1" }).click();

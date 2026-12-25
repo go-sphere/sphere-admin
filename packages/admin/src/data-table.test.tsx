@@ -126,6 +126,16 @@ test("a heading sorts through the server", async () => {
   });
 });
 
+test("a search keeps the order that was chosen while it waited", async () => {
+  const { router } = await renderPage(<Items load={() => {}} />);
+  const heading = page.getByRole("columnheader", { name: "Name" }).getByRole("button");
+  await expect.element(heading).toBeVisible();
+  await userEvent.fill(page.getByRole("searchbox"), "Item 4");
+  (heading.element() as HTMLElement).click();
+  await expect.element(page.getByText("7 total")).toBeVisible();
+  expect(router.state.location.search).toBe("?sort=name&search=Item+4");
+});
+
 test("bulk actions get the checked rows of this page only", async () => {
   const onAct = vi.fn();
   await renderPage(<Items load={() => {}} onAct={onAct} />);

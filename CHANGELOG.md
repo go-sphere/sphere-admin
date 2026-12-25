@@ -63,6 +63,10 @@ Users log in once more, because a stored session without permissions is not used
   app does not make browsers load them again. This needs the cache headers that the backend templates send
   from the same date.
 
+### Fixed
+
+- A search no longer undoes the order or another filter that was chosen right after typing.
+
 ### Added
 
 - `publicPages`: pages without a login.

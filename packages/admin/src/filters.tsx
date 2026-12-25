@@ -85,7 +85,12 @@ export function SearchFilter<N extends string>(props: FilterProps<N> & { classNa
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   /** The value this input asked for. Any other one comes from outside, such as Reset or Back. */
   const own = useRef(value);
+  /** The filters of now, for the timer: what else changed in the URL while it ran must stay. */
+  const latest = useRef(filters);
 
+  useEffect(() => {
+    latest.current = filters;
+  });
   useEffect(() => {
     if (value === own.current) return;
     own.current = value;
@@ -98,7 +103,7 @@ export function SearchFilter<N extends string>(props: FilterProps<N> & { classNa
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       own.current = next.trim();
-      filters.set(name, own.current);
+      latest.current.set(name, own.current);
     }, DEBOUNCE_MS);
   }
 
