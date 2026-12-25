@@ -31,13 +31,17 @@ functions. `*.test.tsx` files run in the installed Chrome and test what a user d
 ## Add a feature
 
 `apps/dash/src/main.tsx` hands the title, the logo, the session and the pages to `createAdminApp`,
-which owns login, guards, routing, messages and the notice about a new build. A feature never touches that. For a part of the frame that only this project has, `createAdminApp` takes `slots`,
-`publicPages`, `wrapper`, `loginPage` and `locale`; `apps/playground/src/main.tsx` uses them.
+which owns login, guards, routing, messages and the notice about a new build. A feature never touches that. For
+a part of the frame that only this project has, `createAdminApp` takes `slots`, `publicPages`, `wrapper`,
+`loginPage`, `session.permissions` and `locale`; `apps/playground/src/main.tsx` uses most of them.
+
+The skill `.agents/skills/add-page` leads through the work with the checks in between. `upgrade-template` beside
+it merges a newer version of the template.
 
 | The page | Start with | Look at |
 |---|---|---|
 | A list whose records have one form | `createCrud` | `features/key-values`; `features/customers` of the playground for most options |
-| A list without records to open, or with a page of its own per record: actions, tabs, charts, or fields that differ between new and existing records | `usePagedList` and `DataTable`, by hand | `features/admins`, `features/sessions`; `features/products` of the playground for the parts these do not need |
+| A list without records to open, or with a page of its own per record: actions, tabs, charts, or fields that differ between new and existing records | `usePagedList` and `DataTable`, by hand | `features/admins`, `features/account`; `features/products` of the playground for the parts these do not need |
 | Numbers and charts | `useQuery`, `StatStrip`, `Panel`, `BarChart` | `features/overview` |
 | A few actions or settings | `Panel`, `ConfirmButton`, `useAdminForm` | `features/system` |
 
@@ -50,11 +54,13 @@ The playground uses pretend data: `pnpm dev:playground`.
 3. Add an entry to `pages` in `apps/dash/src/routes.tsx`. It makes both the route and the menu entry,
    under the heading `group`. Pages below it go in its `children`; `crudPages` fills in both for a
    `createCrud`. The first entry that the user may open is the page after login. `permission: null` is for
-   everyone who is logged in, and `href` instead of `path` makes a link.
-4. For a new permission, extend `Permission` in `apps/dash/src/acl.ts`, and in the backend `Permissions` in
-   `internal/service/dash/service.go` and the roles in `initDefaultRolesACL`. The server sends the
-   permissions of a user with the tokens, so no role is named here. Hide single controls with
-   `<Can permission="…">`. The frontend only decides what to show.
+   everyone who is logged in, `href` instead of `path` makes a link, and `menu: false` leaves a page out of the
+   menu that something else leads to. `{ title, icon, group, pages: […] }` is a folder; its entries have no
+   `icon` and no `group`, and there are no folders in folders.
+4. For a new permission, extend `Permission` in `apps/dash/src/acl.ts`. In the backend, add it to `Permissions`
+   and to the roles in `Roles`, both in `internal/service/dash/service.go`, and require it for the routes in
+   `internal/server/dash/web.go`. The server sends the permissions of a user with the tokens, so no role is
+   named here. Hide single controls with `<Can permission="…">`. The frontend only decides what to show.
 5. Look at the page as "Look" says, and run `pnpm check` and `pnpm build`.
 
 ## createCrud
@@ -91,7 +97,7 @@ export const suppliers = createCrud({
 });
 
 // routes.tsx
-{ path: "/suppliers", title: "Suppliers", group: "Data", icon: Truck, permission: "admin",
+{ path: "/suppliers", title: "Suppliers", group: "Data", icon: Truck, permission: "suppliers",
   ...crudPages(async () => (await import("./features/suppliers/suppliers")).suppliers) },
 ```
 
@@ -142,8 +148,10 @@ Do not add an option to `createCrud` for the sake of one feature. A page that ne
   directly. A form needs `QueryView fresh`, or it saves old values.
 - Describe a form with a Zod schema and `useAdminForm`. `onSave` gets what the schema returns, sends it,
   and navigates; `FormCard` then does not ask about unsaved changes.
-- `BackLink` and Cancel return to the page number the user came from. After a deletion do the same with
-  `navigate(listPath("/<name>"))`.
+- The frame shows the way back above every page below a menu entry: the folder, the entry, and the title of
+  `PageHeader`. Name what is in between with `parents={[{ title, to }]}`, such as the record that a form edits.
+- That way and Cancel lead to the list with the page number and the filters it had. After a deletion do the
+  same with `navigate(listPath("/<name>"))`.
 - Use `ConfirmButton` for anything destructive. Dialogs ask for a confirmation or, with `FormDialog`, for
   one to three answers such as a reason. Details and forms of a record are pages, which have an address,
   survive a reload and have room to grow.
@@ -220,7 +228,8 @@ Elsewhere: `FormDialog`, `PageTabs`, `CodeBlock`, `Combobox`, `DatePicker`, `Seg
 | Proto `bytes` are base64 text, but swag cannot tell them from a list of integers | Add the field to `bytesFields` in `apps/dash/scripts/gen-api.ts`, or its type is `number[]`. Convert it as in `features/key-values/value.ts` |
 | Each proto error enum counts its codes from the same start: 1000 is a wrong password and also a revoked session | Decide by `error.status`, or by `error.code` only right after a call whose enum you know |
 | Updates replace every field except an empty `password` or `roles`, which mean "unchanged" | Send the whole object |
-| Changing an admin's password ends all of that admin's sessions | Log out after changing your own |
+| Changing an admin's password ends all of that admin's sessions. `AccountService.ChangePassword` ends all but this one, and returns a new session for it | Change one's own on the account page only, with `changePassword` |
+| `AccountService` and the upload need a login but no permission | `uploadImage` works on every page |
 | An SSE stream ends with `done` or `error`; anything else is an interruption | `readSSE` tells them apart; reconnect with a cursor. The timeout ends with the first message; pass `timeout: 0` when that may take long |
 | The log keeps a limited number of entries and starts empty with each server process | The overview shows the time before the oldest one as unknown, not as quiet |
 | Upload grants are `url` or `token` (Qiniu) | `uploadFile` supports `url` only |
@@ -236,12 +245,18 @@ Elsewhere: `FormDialog`, `PageTabs`, `CodeBlock`, `Combobox`, `DatePicker`, `Seg
 - Calls give up after the `timeout` set there. A slow endpoint gets its own:
   `api.xxx(query, { timeout: 120_000 })`.
 - `permissions` come with the tokens and are kept in the session, so a changed role shows after the next
-  refresh. `can` and `<Can>` only decide what to show; the server checks every request.
+  refresh. With a backend that does not send them, `session.permissions` of `createAdminApp` finds them out: a
+  function that gets the session and reads its token or asks the server. `can` and `<Can>` only decide what to
+  show; the server checks every request.
 - The store in `localStorage` is the only source of the login state. The HttpOnly `auth_token` cookie
   serves requests that cannot send a header and must not take part in the decision.
 - A refresh token works once and all tabs share it. Every authenticated request must go through `api`,
   so that `createAuth` can share and lock the refresh. Do not call `fetch` for the API directly.
 - Only a refused refresh (401 or 403) ends the session. An outage or a rate limit does not.
+- When it ends that way, the page stays and a dialog asks for a new login, in every tab. `store.get()` is null
+  then and `store.ended()` has the old session. The same user goes on where they were, and all queries run
+  again; for another user the page starts anew. What a page keeps running beside Query, such as a stream, has to
+  start again itself: see `useLogTail`. `store.set(null)` is a logout and leads to the login page.
 - Only the server can delete the cookie, so logout waits for its response before it clears the store.
 - `/login` never redirects a logged-in user away; together with `RequireAuth` that could loop.
 - Routes use the URL hash because the Go server answers 404 for unknown paths under `/dash`.
@@ -255,6 +270,7 @@ Elsewhere: `FormDialog`, `PageTabs`, `CodeBlock`, `Combobox`, `DatePicker`, `Seg
 | A filter or a sortable heading that works on the rows of one page | Only what the API has a parameter for. Ask for the parameter in the backend |
 | `admin.nickname` as it is | A default for every field: the server leaves out zero values, so all of them are optional |
 | A status with its own colors in each page | One `StatusMap` per enum, beside the feature |
+| `sessionStore.get()` in a component | `useSyncExternalStore(sessionStore.subscribe, sessionStore.get)`. The React Compiler keeps the first answer otherwise |
 | `useEffect` to load or to copy data into state | `useQuery`, and `defaultValues` of the form |
 | Reading the token, or adding it to a request | `api`, and `useAuth` for who is logged in |
 | A part with the words or types of one feature in `packages/admin` | Keep it in the feature |

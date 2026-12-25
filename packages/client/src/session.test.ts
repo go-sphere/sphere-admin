@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { decodeJwt } from "./jwt";
 import { createSessionStore, newSession } from "./session";
 
@@ -35,4 +35,44 @@ it("ends a session that was stored before sessions had permissions", () => {
   };
   expect(open(stored)).toBeNull();
   expect(open({ ...stored, permissions: ["admin"] })?.permissions).toEqual(["admin"]);
+});
+
+describe("a session that the server ended", () => {
+  const session = { accessToken: "a", refreshToken: "r", expiresAt: 1, permissions: [] };
+
+  /** Tabs that share one storage. Call reload for the "storage" event. */
+  function tabs() {
+    const items = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => items.get(key) ?? null,
+      setItem: (key: string, value: string) => items.set(key, value),
+      removeItem: (key: string) => items.delete(key),
+    } as unknown as Storage;
+    return () => createSessionStore("session", storage);
+  }
+
+  it("is known to every tab that had it, and to no page that starts later", () => {
+    const open = tabs();
+    const first = open();
+    first.set(session);
+    const second = open();
+    first.end();
+    second.reload();
+    for (const store of [first, second]) {
+      expect(store.get()).toBeNull();
+      expect(store.ended()).toEqual(session);
+    }
+    expect(open().ended()).toBeNull();
+  });
+
+  it("is over after a login or a logout", () => {
+    const store = tabs()();
+    store.set(session);
+    store.end();
+    store.set(session);
+    expect([store.get(), store.ended()]).toEqual([session, null]);
+    store.end();
+    store.set(null);
+    expect([store.get(), store.ended()]).toEqual([null, null]);
+  });
 });

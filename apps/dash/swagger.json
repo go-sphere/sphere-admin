@@ -3,6 +3,37 @@
     "application/json"
   ],
   "definitions": {
+    "api_dash_v1.ChangePasswordRequest": {
+      "properties": {
+        "new_password": {
+          "type": "string"
+        },
+        "old_password": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.ChangePasswordResponse": {
+      "properties": {
+        "access_token": {
+          "type": "string"
+        },
+        "expires_at": {
+          "type": "integer"
+        },
+        "permissions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "refresh_token": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "api_dash_v1.CreateAdminRequest": {
       "properties": {
         "admin": {
@@ -42,6 +73,14 @@
       "type": "object"
     },
     "api_dash_v1.DeleteKeyValueStoreResponse": {
+      "type": "object"
+    },
+    "api_dash_v1.GetAccountResponse": {
+      "properties": {
+        "admin": {
+          "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.Admin"
+        }
+      },
       "type": "object"
     },
     "api_dash_v1.GetAdminResponse": {
@@ -266,6 +305,25 @@
         "truncated": {
           "description": "truncated means the requested sequence has fallen out of the ring.",
           "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.UpdateAccountRequest": {
+      "properties": {
+        "avatar": {
+          "type": "string"
+        },
+        "nickname": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "api_dash_v1.UpdateAccountResponse": {
+      "properties": {
+        "admin": {
+          "$ref": "#/definitions/github_com_go-sphere_sphere-layout_api_entpb.Admin"
         }
       },
       "type": "object"
@@ -537,6 +595,23 @@
       },
       "type": "object"
     },
+    "httpz.DataResponse-api_dash_v1_ChangePasswordResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.ChangePasswordResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
     "httpz.DataResponse-api_dash_v1_CreateAdminResponse": {
       "properties": {
         "code": {
@@ -614,6 +689,23 @@
         },
         "data": {
           "$ref": "#/definitions/api_dash_v1.DeleteKeyValueStoreResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "httpz.DataResponse-api_dash_v1_GetAccountResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.GetAccountResponse"
         },
         "success": {
           "default": true,
@@ -809,6 +901,23 @@
       },
       "type": "object"
     },
+    "httpz.DataResponse-api_dash_v1_UpdateAccountResponse": {
+      "properties": {
+        "code": {
+          "default": 0,
+          "description": "Code is an optional application-specific code for a successful result.\nWithJson never sets it, so it is omitted unless a handler that builds\nthe envelope itself fills it in.",
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/api_dash_v1.UpdateAccountResponse"
+        },
+        "success": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
     "httpz.DataResponse-api_dash_v1_UpdateAdminResponse": {
       "properties": {
         "code": {
@@ -958,6 +1067,203 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/account/detail": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_GetAccountResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "GetAccount",
+        "tags": [
+          "dash.v1",
+          "dash.v1.AccountService"
+        ]
+      }
+    },
+    "/api/account/password": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "ChangePassword ends all sessions of the caller and answers with a new one,, so the caller stays logged in and every other device has to log in again.",
+        "parameters": [
+          {
+            "description": "request body",
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api_dash_v1.ChangePasswordRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_ChangePasswordResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ChangePassword",
+        "tags": [
+          "dash.v1",
+          "dash.v1.AccountService"
+        ]
+      }
+    },
+    "/api/account/update": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "description": "request body",
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api_dash_v1.UpdateAccountRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/httpz.DataResponse-api_dash_v1_UpdateAccountResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/httpz.ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "UpdateAccount",
+        "tags": [
+          "dash.v1",
+          "dash.v1.AccountService"
+        ]
+      }
+    },
     "/api/admin-session/delete/{id}": {
       "delete": {
         "consumes": [

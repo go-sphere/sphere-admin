@@ -11,7 +11,7 @@ import { type CrudFormOptions, RecordForm } from "./crud-form";
 import { type CsvColumns, downloadCsv } from "./csv";
 import { type Column, DataTable } from "./data-table";
 import { type DateRange, parseDateRange } from "./date-range";
-import { BackLink, QueryView, RowLink } from "./detail";
+import { QueryView, RowLink } from "./detail";
 import { DateRangeFilter, type Filters, SearchFilter, SelectFilter, useFilters } from "./filters";
 import { IconButton } from "./icon-button";
 import { messages } from "./locale";
@@ -367,7 +367,7 @@ function ActionsCell(props: {
 function NewPage<Row, F extends FilterMap, Values extends object, Output>({
   options,
 }: PageProps<Row, F, Values, Output>) {
-  const { api, form, title, name } = options;
+  const { api, form, name } = options;
   const t = messages();
   const crud = useCrud(options);
   const list = useResolvedPath("..").pathname;
@@ -375,7 +375,6 @@ function NewPage<Row, F extends FilterMap, Values extends object, Output>({
   if (!form || !crud.mayCreate) return <NotFound />;
   return (
     <>
-      <BackLink to={list}>{title}</BackLink>
       <PageHeader title={t.newRecord(name)} />
       <RecordForm
         options={form}
@@ -394,7 +393,7 @@ function NewPage<Row, F extends FilterMap, Values extends object, Output>({
 function RecordPage<Row, F extends FilterMap, Values extends object, Output>({
   options,
 }: PageProps<Row, F, Values, Output>) {
-  const { api, form, title, name, details } = options;
+  const { api, form, name, details } = options;
   const t = messages();
   const crud = useCrud(options);
   const id = useParams().id ?? "";
@@ -416,45 +415,42 @@ function RecordPage<Row, F extends FilterMap, Values extends object, Output>({
   }
 
   return (
-    <>
-      <BackLink to={list}>{title}</BackLink>
-      <QueryView query={query} fresh>
-        {(data) => {
-          const row = data as Row;
-          return (
-            <>
-              <PageHeader title={crud.titleOf(row)}>
-                {crud.canRemove(row) && (
-                  <ConfirmButton
-                    variant="outline"
-                    {...crud.confirmRemove(row)}
-                    onConfirm={() => remove(row)}
-                  >
-                    <Trash2 />
-                    {t.delete}
-                  </ConfirmButton>
-                )}
-              </PageHeader>
-              <div className="grid grid-cols-1 gap-4">
-                {form && crud.canUpdate(row) && (
-                  <RecordForm
-                    options={form}
-                    row={row}
-                    cancelTo={list}
-                    onSave={async (output) => {
-                      await api.update?.(row, output);
-                      await navigate(listPath(list), { replace: true });
-                      toast.success(t.recordSaved(name));
-                      await crud.reload();
-                    }}
-                  />
-                )}
-                {details?.(row)}
-              </div>
-            </>
-          );
-        }}
-      </QueryView>
-    </>
+    <QueryView query={query} fresh>
+      {(data) => {
+        const row = data as Row;
+        return (
+          <>
+            <PageHeader title={crud.titleOf(row)}>
+              {crud.canRemove(row) && (
+                <ConfirmButton
+                  variant="outline"
+                  {...crud.confirmRemove(row)}
+                  onConfirm={() => remove(row)}
+                >
+                  <Trash2 />
+                  {t.delete}
+                </ConfirmButton>
+              )}
+            </PageHeader>
+            <div className="grid grid-cols-1 gap-4">
+              {form && crud.canUpdate(row) && (
+                <RecordForm
+                  options={form}
+                  row={row}
+                  cancelTo={list}
+                  onSave={async (output) => {
+                    await api.update?.(row, output);
+                    await navigate(listPath(list), { replace: true });
+                    toast.success(t.recordSaved(name));
+                    await crud.reload();
+                  }}
+                />
+              )}
+              {details?.(row)}
+            </div>
+          </>
+        );
+      }}
+    </QueryView>
   );
 }

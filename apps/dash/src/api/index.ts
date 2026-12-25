@@ -6,6 +6,7 @@ import {
   newSession,
   type Session,
   unwrap,
+  uploadFile,
 } from "@sphere/client";
 import { Api, type ApiDashV1LoginWithPasswordResponse, HttpClient } from "./generated";
 
@@ -42,6 +43,17 @@ export const api = connect(auth.fetch);
 
 export async function login(username: string, password: string): Promise<void> {
   sessionStore.set(toSession(await unwrap(publicApi.authLoginCreate({ username, password }))));
+}
+
+/** Ends the other sessions and goes on with a new one here. */
+export async function changePassword(current: string, next: string): Promise<void> {
+  const passwords = { old_password: current, new_password: next };
+  sessionStore.set(toSession(await unwrap(api.accountPasswordCreate(passwords))));
+}
+
+/** Returns the URL of the image. Everyone who is logged in may upload. */
+export async function uploadImage(file: File): Promise<string> {
+  return uploadFile(await unwrap(api.uploadTokenCreate({ filename: file.name })), file);
 }
 
 export function logout(): Promise<void> {

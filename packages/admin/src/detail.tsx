@@ -3,26 +3,12 @@ import { Button } from "@sphere/ui/button";
 import { Skeleton } from "@sphere/ui/skeleton";
 import { cn } from "@sphere/ui/utils";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { ArrowLeft, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, type LinkProps } from "react-router";
 import { errorMessage } from "./error-message";
 import { messages } from "./locale";
-import { listPath } from "./pagination";
 import { EmptyState, NotFound } from "./status";
-
-/** Leads from a page to the list above it, at the page number the user came from. */
-export function BackLink({ to, children }: { to: string; children: ReactNode }) {
-  return (
-    <Link
-      to={listPath(to)}
-      className="mb-3 inline-flex items-center gap-1.5 rounded-sm text-muted-foreground text-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <ArrowLeft className="size-4" />
-      {children}
-    </Link>
-  );
-}
 
 /** The name of a table row, which opens its page. */
 export function RowLink({ className, ...props }: LinkProps) {
@@ -49,18 +35,24 @@ export function QueryView<T>(props: {
   if (error instanceof ApiError && error.status === 404) return <NotFound />;
   if (data !== undefined && (!fresh || query.isFetchedAfterMount)) return children(data);
   if (error && !query.isFetching) {
-    return (
-      <EmptyState
-        icon={TriangleAlert}
-        title={messages().loadFailed}
-        description={errorMessage(error)}
-      >
-        <Button variant="outline" onClick={() => query.refetch()}>
-          {messages().tryAgain}
-        </Button>
-      </EmptyState>
-    );
+    return <LoadFailed error={error} retry={() => query.refetch()} />;
   }
+  return <PageSkeleton />;
+}
+
+/** Stands in for a page that could not be loaded. */
+export function LoadFailed({ error, retry }: { error: Error; retry: () => void }) {
+  const t = messages();
+  return (
+    <EmptyState icon={TriangleAlert} title={t.loadFailed} description={errorMessage(error)}>
+      <Button variant="outline" onClick={retry}>
+        {t.tryAgain}
+      </Button>
+    </EmptyState>
+  );
+}
+
+export function PageSkeleton() {
   return (
     <div className="grid gap-6">
       <Skeleton className="h-9 w-56" />

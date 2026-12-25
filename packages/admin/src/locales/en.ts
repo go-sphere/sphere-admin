@@ -34,9 +34,15 @@ export const en = {
     password: "Password",
     login: "Log in",
     loggingIn: "Logging in…",
+    sessionEnded: "Log in again",
+    sessionEndedHint:
+      "Your session has ended. This page stays as it is: go on afterwards, and repeat your last action if it was not saved.",
 
     // The frame around the pages
     navigation: "Navigation",
+    breadcrumb: "Breadcrumb",
+    collapseMenu: "Collapse menu",
+    expandMenu: "Expand menu",
     openMenu: "Open menu",
     goTo: "Go to…",
     goToPage: "Go to a page",

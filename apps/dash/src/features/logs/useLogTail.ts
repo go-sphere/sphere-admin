@@ -1,7 +1,7 @@
 import { errorMessage } from "@sphere/admin";
 import { ApiError, readSSE, unwrap } from "@sphere/client";
-import { useEffect, useState } from "react";
-import { api } from "../../api";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { api, sessionStore } from "../../api";
 import { append, emptyBuffer, prepend } from "./log-buffer";
 
 const HISTORY_PAGE = 200;
@@ -20,7 +20,11 @@ export function useLogTail(minLevel: string, backfill = 200) {
   const [error, setError] = useState("");
   const [hasOlder, setHasOlder] = useState(true);
 
+  // A session that the server ended stops the log. It starts again with the next login on this page.
+  const loggedIn = useSyncExternalStore(sessionStore.subscribe, () => sessionStore.get() !== null);
+
   useEffect(() => {
+    if (!loggedIn) return;
     const abort = new AbortController();
     const { signal } = abort;
 
@@ -61,7 +65,7 @@ export function useLogTail(minLevel: string, backfill = 200) {
     setHasOlder(true);
     void follow();
     return () => abort.abort();
-  }, [minLevel, backfill]);
+  }, [minLevel, backfill, loggedIn]);
 
   async function loadOlder() {
     const page = await unwrap(

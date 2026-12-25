@@ -1,4 +1,4 @@
-import type { AdminPage } from "./app";
+import type { AdminSubpage } from "./app";
 import type { Crud } from "./crud";
 
 /**
@@ -6,8 +6,8 @@ import type { Crud } from "./crud";
  * `{ path: "/suppliers", …, ...crudPages(async () => (await import("./features/suppliers")).suppliers) }`.
  * To replace one of its pages, or to add one, write `children` after it and spread these into them.
  */
-export function crudPages(load: () => Promise<Crud>): Pick<AdminPage, "load"> & {
-  children: NonNullable<AdminPage["children"]>;
+export function crudPages(load: () => Promise<Crud>): Pick<AdminSubpage, "load"> & {
+  children: NonNullable<AdminSubpage["children"]>;
 } {
   return {
     load: async () => (await load()).List,

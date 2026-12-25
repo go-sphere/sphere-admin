@@ -17,6 +17,18 @@ export enum ApiSharedV1TestEnum {
   TestEnumTESTENUMVALUE2 = 2,
 }
 
+export interface ApiDashV1ChangePasswordRequest {
+  new_password?: string;
+  old_password?: string;
+}
+
+export interface ApiDashV1ChangePasswordResponse {
+  access_token?: string;
+  expires_at?: number;
+  permissions?: string[];
+  refresh_token?: string;
+}
+
 export interface ApiDashV1CreateAdminRequest {
   admin?: EntpbAdmin;
 }
@@ -38,6 +50,10 @@ export type ApiDashV1DeleteAdminResponse = object;
 export type ApiDashV1DeleteAdminSessionResponse = object;
 
 export type ApiDashV1DeleteKeyValueStoreResponse = object;
+
+export interface ApiDashV1GetAccountResponse {
+  admin?: EntpbAdmin;
+}
 
 export interface ApiDashV1GetAdminResponse {
   admin?: EntpbAdmin;
@@ -138,6 +154,15 @@ export interface ApiDashV1TailResponse {
   stream_id?: string;
   /** truncated means the requested sequence has fallen out of the ring. */
   truncated?: boolean;
+}
+
+export interface ApiDashV1UpdateAccountRequest {
+  avatar?: string;
+  nickname?: string;
+}
+
+export interface ApiDashV1UpdateAccountResponse {
+  admin?: EntpbAdmin;
 }
 
 export interface ApiDashV1UpdateAdminRequest {
@@ -255,6 +280,19 @@ export interface EntpbKeyValueStore {
   value?: string;
 }
 
+export interface HttpzDataResponseApiDashV1ChangePasswordResponse {
+  /**
+   * Code is an optional application-specific code for a successful result.
+   * WithJson never sets it, so it is omitted unless a handler that builds
+   * the envelope itself fills it in.
+   * @default 0
+   */
+  code?: number;
+  data?: ApiDashV1ChangePasswordResponse;
+  /** @default true */
+  success?: boolean;
+}
+
 export interface HttpzDataResponseApiDashV1CreateAdminResponse {
   /**
    * Code is an optional application-specific code for a successful result.
@@ -316,6 +354,19 @@ export interface HttpzDataResponseApiDashV1DeleteKeyValueStoreResponse {
    */
   code?: number;
   data?: ApiDashV1DeleteKeyValueStoreResponse;
+  /** @default true */
+  success?: boolean;
+}
+
+export interface HttpzDataResponseApiDashV1GetAccountResponse {
+  /**
+   * Code is an optional application-specific code for a successful result.
+   * WithJson never sets it, so it is omitted unless a handler that builds
+   * the envelope itself fills it in.
+   * @default 0
+   */
+  code?: number;
+  data?: ApiDashV1GetAccountResponse;
   /** @default true */
   success?: boolean;
 }
@@ -463,6 +514,19 @@ export interface HttpzDataResponseApiDashV1ResetCacheResponse {
   success?: boolean;
 }
 
+export interface HttpzDataResponseApiDashV1UpdateAccountResponse {
+  /**
+   * Code is an optional application-specific code for a successful result.
+   * WithJson never sets it, so it is omitted unless a handler that builds
+   * the envelope itself fills it in.
+   * @default 0
+   */
+  code?: number;
+  data?: ApiDashV1UpdateAccountResponse;
+  /** @default true */
+  success?: boolean;
+}
+
 export interface HttpzDataResponseApiDashV1UpdateAdminResponse {
   /**
    * Code is an optional application-specific code for a successful result.
@@ -562,6 +626,15 @@ export interface TimestamppbTimestamp {
    */
   seconds?: number;
 }
+
+export type AccountDetailListData =
+  HttpzDataResponseApiDashV1GetAccountResponse;
+
+export type AccountPasswordCreateData =
+  HttpzDataResponseApiDashV1ChangePasswordResponse;
+
+export type AccountUpdateCreateData =
+  HttpzDataResponseApiDashV1UpdateAccountResponse;
 
 export type AdminSessionDeleteDeleteData =
   HttpzDataResponseApiDashV1DeleteAdminSessionResponse;
@@ -892,6 +965,71 @@ export class Api<SecurityDataType extends unknown> {
   }
 
   api = {
+    /**
+     * No description
+     *
+     * @tags dash.v1, dash.v1.AccountService
+     * @name AccountDetailList
+     * @summary GetAccount
+     * @request GET:/api/account/detail
+     * @secure
+     */
+    accountDetailList: (params: RequestParams = {}) =>
+      this.http.request<AccountDetailListData, HttpzErrorResponse>({
+        path: `/api/account/detail`,
+        method: "GET",
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description ChangePassword ends all sessions of the caller and answers with a new one,, so the caller stays logged in and every other device has to log in again.
+     *
+     * @tags dash.v1, dash.v1.AccountService
+     * @name AccountPasswordCreate
+     * @summary ChangePassword
+     * @request POST:/api/account/password
+     * @secure
+     */
+    accountPasswordCreate: (
+      request: ApiDashV1ChangePasswordRequest,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<AccountPasswordCreateData, HttpzErrorResponse>({
+        path: `/api/account/password`,
+        method: "POST",
+        body: request,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags dash.v1, dash.v1.AccountService
+     * @name AccountUpdateCreate
+     * @summary UpdateAccount
+     * @request POST:/api/account/update
+     * @secure
+     */
+    accountUpdateCreate: (
+      request: ApiDashV1UpdateAccountRequest,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<AccountUpdateCreateData, HttpzErrorResponse>({
+        path: `/api/account/update`,
+        method: "POST",
+        body: request,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
     /**
      * No description
      *

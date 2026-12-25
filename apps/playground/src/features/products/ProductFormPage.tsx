@@ -1,5 +1,4 @@
 import {
-  BackLink,
   FieldGrid,
   FormCard,
   FormSection,
@@ -30,7 +29,6 @@ import { useProduct } from "./useProduct";
 export function NewProductPage() {
   return (
     <>
-      <BackLink to="/products">Products</BackLink>
       <PageHeader title="New product" />
       <ProductForm cancelTo="/products" />
     </>
@@ -41,17 +39,17 @@ export function EditProductPage() {
   const id = Number(useParams().id);
   const query = useProduct(id);
   return (
-    <>
-      <BackLink to="/products">Products</BackLink>
-      <QueryView query={query} fresh>
-        {(product) => (
-          <>
-            <PageHeader title={`Edit ${product.name}`} />
-            <ProductForm product={product} cancelTo={`/products/${id}`} />
-          </>
-        )}
-      </QueryView>
-    </>
+    <QueryView query={query} fresh>
+      {(product) => (
+        <>
+          <PageHeader
+            title={`Edit ${product.name}`}
+            parents={[{ title: product.name, to: `/products/${id}` }]}
+          />
+          <ProductForm product={product} cancelTo={`/products/${id}`} />
+        </>
+      )}
+    </QueryView>
   );
 }
 

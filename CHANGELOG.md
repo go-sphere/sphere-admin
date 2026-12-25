@@ -7,11 +7,15 @@ What a project made from this template has to know when it merges a newer versio
 
 ### Before you merge
 
-Update the backend first. Its login and refresh responses have to carry `permissions`, as
-`sphere-layout` and `sphere-telegram-layout` do from the same date. With an older backend every user sees
-an empty menu and "No access". To add it to a project: field 4 in `LoginWithPasswordResponse` and
-`RefreshTokenResponse` of `auth.proto`, and `Permissions` and `permissionsOf` in
-`internal/service/dash/service.go`.
+Update the backend first, to `sphere-layout` or `sphere-telegram-layout` from the same date. It needs
+
+- `permissions` in its login and refresh responses: field 4 in `LoginWithPasswordResponse` and
+  `RefreshTokenResponse` of `auth.proto`, and `Permissions` and `permissionsOf` in
+  `internal/service/dash/service.go`. With an older backend every user sees an empty menu and "No access",
+  unless `session.permissions` finds them out in another way.
+- `AccountService` in `proto/dash/v1/account.proto`, for the page "My account".
+- A permission per service, `admins`, `logs`, `system` and `key-values`, in place of the single `admin`. If
+  your backend keeps `admin`, keep it in `acl.ts` and `routes.tsx` as well.
 
 Users log in once more, because a stored session without permissions is not used.
 
@@ -28,6 +32,24 @@ Users log in once more, because a stored session without permissions is not used
 
 - `AdminPage.permission` can be `null`, for a page that everyone who is logged in may open. Code that reads
   it has to expect that.
+- `apps/dash` has one permission per service. `Permission` in `acl.ts` was `"admin"`; your own pages need one of
+  the new names in `routes.tsx`, or one of your own.
+- "My sessions" is part of "My account", which the account menu leads to. It is open to every user, so everyone
+  can see their sessions, and change their nickname, picture and password. `features/sessions` is now
+  `features/account`. The form of an admin no longer changes one's own password.
+- When the server ends the session, the page stays and a dialog asks for a new login, so that nothing typed is
+  lost. A `loginPage` of your own is still where it leads instead. `SessionStore` has `end` and `ended` for it.
+- A trail such as "Admins › ann › Edit ann" stands above the pages below a menu entry and replaces `BackLink`,
+  which is gone.
+
+  | Before | After |
+  |---|---|
+  | `<BackLink to="/orders">Orders</BackLink>` | Remove it |
+  | `<PageHeader title="Edit order 7">` below `/orders/7` | Add `parents={[{ title: "Order 7", to: "/orders/7" }]}` |
+
+- The sidebar can be reduced to icons, and the browser remembers it. `slots.Sidebar` gets `collapsed`: show
+  something 40 px wide then, or nothing.
+- An app that is put together without `createAdminApp` needs the `QueryClientProvider` around `AuthProvider`.
 - The page after login is the first one that the user may open, not simply the first one.
 - Dates and numbers follow the language of the app, not that of the browser. For English with another
   order of day and month pass `locale: { ...en, tag: "en-GB" }`.
@@ -65,12 +87,18 @@ Users log in once more, because a stored session without permissions is not used
 
 ### Fixed
 
+- The list of sessions marks the current one also after a refresh of the token.
 - A search no longer undoes the order or another filter that was chosen right after typing.
 
 ### Added
 
 - `publicPages`: pages without a login.
 - Links to other websites in the menu: `href` instead of `path` in `pages`.
+- Folders in the menu: `{ title, icon, group, pages: […] }` in `pages`.
+- `menu: false` for a page without a menu entry. The page search still finds it.
+- `session.permissions`: a function that says what a user may do, from the token or by asking the server, for a
+  backend that does not send it with the tokens.
+- Skills for coding agents in `.agents/skills`: `add-page` and `upgrade-template`.
 - `slots`: your own parts in the account menu, above the menu and beside the title.
 - `wrapper`: a component around all pages, for contexts of your own.
 - `locale`: the language of everything in `packages`. `en` and `zhCN` are included.

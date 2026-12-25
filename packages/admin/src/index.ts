@@ -1,12 +1,24 @@
 export {
   type AdminAppOptions,
+  type AdminEntry,
+  type AdminFolder,
   type AdminLink,
   type AdminPage,
+  type AdminSublink,
+  type AdminSubpage,
   createAdminApp,
   type LoadPage,
 } from "./app";
-export { AppShell, type NavItem, PageHeader, type ShellSlots } from "./app-shell";
-export { AuthProvider, Can, RequireAuth, RequirePermission, type User, useAuth } from "./auth";
+export { AppShell, PageHeader, type ShellSlots } from "./app-shell";
+export {
+  AuthProvider,
+  Can,
+  type PermissionSource,
+  RequireAuth,
+  RequirePermission,
+  type User,
+  useAuth,
+} from "./auth";
 export { type Bar, BarChart, Legend, type Series } from "./bar-chart";
 export { CodeBlock } from "./code-block";
 export { Combobox, MultiCombobox, type OptionSource } from "./combobox";
@@ -26,7 +38,7 @@ export { type CsvColumns, downloadCsv, downloadFile } from "./csv";
 export { type Column, DataTable, type DataTableProps, type Page } from "./data-table";
 export { DatePicker, DateRangePicker } from "./date-picker";
 export { type DateRange, parseDateRange } from "./date-range";
-export { BackLink, Facts, QueryView, RowLink } from "./detail";
+export { Facts, QueryView, RowLink } from "./detail";
 export { errorMessage } from "./error-message";
 export {
   CheckboxesField,
@@ -58,6 +70,7 @@ export { formatJson, jsonProblem } from "./json";
 export { type Locale, localeTag } from "./locale";
 export { en, type Messages } from "./locales/en";
 export { zhCN } from "./locales/zh-CN";
+export type { NavItem } from "./nav";
 export type { Option } from "./options";
 export { PageTabs } from "./page-tabs";
 export {
@@ -81,6 +94,7 @@ export { TagsInput } from "./tags-input";
 export { type Theme, useTheme } from "./theme";
 export { Thumbnail } from "./thumbnail";
 export { TimeAgo } from "./time-ago";
+export type { Crumb } from "./trail";
 export { useUpdateNotice } from "./update-notice";
 export { FilesField, ImageField, ImagesField, type UploadedFile } from "./upload-fields";
 export { useAdminForm } from "./use-admin-form";

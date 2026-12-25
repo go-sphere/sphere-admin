@@ -5,12 +5,17 @@ import type { ComponentProps, ReactNode } from "react";
 import { Link } from "react-router";
 
 /** Names a control on hover and on focus. The control still needs an aria-label of its own. */
-export function Hint({ text, children }: { text: string | undefined; children: ReactNode }) {
+export function Hint(props: {
+  text: string | undefined;
+  side?: ComponentProps<typeof TooltipContent>["side"];
+  children: ReactNode;
+}) {
+  const { text, side, children } = props;
   if (!text) return children;
   return (
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent>{text}</TooltipContent>
+      <TooltipContent side={side}>{text}</TooltipContent>
     </Tooltip>
   );
 }

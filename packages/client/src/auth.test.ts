@@ -123,6 +123,7 @@ describe("auth fetch", () => {
     server.refresh.mockRejectedValue(new ApiError(status, 1000, "revoked"));
     expect((await tab.fetch("/x")).status).toBe(401);
     expect(tab.store.get()).toBeNull();
+    expect(tab.store.ended()?.accessToken).toBe("access-9");
   });
 
   it.each([0, 429, 500])("keeps the session when the refresh fails with %i", async (status) => {

@@ -35,9 +35,15 @@ export const zhCN: Locale = {
     password: "密码",
     login: "登录",
     loggingIn: "登录中…",
+    sessionEnded: "请重新登录",
+    sessionEndedHint:
+      "登录已失效。页面内容会保留，登录后可以继续；如果上一步操作没有保存，请再做一次。",
 
     // The frame around the pages
     navigation: "导航",
+    breadcrumb: "当前位置",
+    collapseMenu: "收起菜单",
+    expandMenu: "展开菜单",
     openMenu: "打开菜单",
     goTo: "前往…",
     goToPage: "前往页面",

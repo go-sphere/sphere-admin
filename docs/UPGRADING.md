@@ -2,7 +2,7 @@
 
 A project is a clone of this repository that keeps its history. A newer version is an ordinary
 `git merge`: Git knows which lines you changed and which ones the template changed, and asks only where
-both did.
+both did. A coding agent can do it with the skill `.agents/skills/upgrade-template`, which follows this page.
 
 ## Start a project
 
@@ -48,7 +48,7 @@ pnpm check && pnpm build
 git add -A && git commit
 ```
 
-The type check points at what moved.
+The type check points at what moved. The tables in the changelog say what it became.
 
 **Do not squash the merge**, also not with the button of a pull request. A squashed merge forgets which
 version it came from, and the next one shows the same conflicts again.

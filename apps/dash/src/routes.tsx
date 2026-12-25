@@ -1,5 +1,5 @@
 import { type AdminPage, crudPages } from "@sphere/admin";
-import { Database, KeyRound, LayoutDashboard, ScrollText, Settings, Users } from "lucide-react";
+import { CircleUser, Database, LayoutDashboard, ScrollText, Settings, Users } from "lucide-react";
 import type { Permission } from "./acl";
 
 /** Every page of the dashboard. A line here adds both the route and the menu entry; the first is home. */
@@ -9,7 +9,7 @@ export const pages: AdminPage<Permission>[] = [
     title: "Overview",
     group: "Operations",
     icon: LayoutDashboard,
-    permission: "admin",
+    permission: "logs",
     load: async () => (await import("./features/overview/OverviewPage")).OverviewPage,
   },
   {
@@ -17,7 +17,7 @@ export const pages: AdminPage<Permission>[] = [
     title: "Logs",
     group: "Operations",
     icon: ScrollText,
-    permission: "admin",
+    permission: "logs",
     load: async () => (await import("./features/logs/LogsPage")).LogsPage,
   },
   {
@@ -25,7 +25,7 @@ export const pages: AdminPage<Permission>[] = [
     title: "System",
     group: "Operations",
     icon: Settings,
-    permission: "admin",
+    permission: "system",
     load: async () => (await import("./features/system/SystemPage")).SystemPage,
   },
   {
@@ -33,7 +33,7 @@ export const pages: AdminPage<Permission>[] = [
     title: "Admins",
     group: "Access",
     icon: Users,
-    permission: "admin",
+    permission: "admins",
     load: async () => (await import("./features/admins/AdminsPage")).AdminsPage,
     children: {
       new: async () => (await import("./features/admins/AdminFormPage")).NewAdminPage,
@@ -42,19 +42,21 @@ export const pages: AdminPage<Permission>[] = [
     },
   },
   {
-    path: "/sessions",
-    title: "My sessions",
-    group: "Access",
-    icon: KeyRound,
-    permission: "admin",
-    load: async () => (await import("./features/sessions/SessionsPage")).SessionsPage,
-  },
-  {
     path: "/key-values",
     title: "Key values",
     group: "Data",
     icon: Database,
-    permission: "admin",
+    permission: "key-values",
     ...crudPages(async () => (await import("./features/key-values/key-values")).keyValues),
+  },
+  {
+    // The account menu leads here, see AccountMenu. Last, so it is home only for a user without a role.
+    path: "/account",
+    title: "My account",
+    group: "Access",
+    icon: CircleUser,
+    permission: null,
+    menu: false,
+    load: async () => (await import("./features/account/AccountPage")).AccountPage,
   },
 ];

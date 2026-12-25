@@ -2,8 +2,8 @@
 
 A small admin dashboard template for projects created from
 [sphere-layout](https://github.com/go-sphere/sphere-layout). It covers the whole `dash.v1` API: login
-with token refresh, permissions, admins with avatar upload, sessions, key values, live logs over SSE,
-cache reset, and an overview of the traffic drawn from those logs.
+with token refresh, permissions per service, admins, the user's own account with avatar, password and
+sessions, key values, live logs over SSE, cache reset, and an overview of the traffic drawn from those logs.
 
 React with the React Compiler, React Router, TanStack Query and Form, Zod, Tailwind and shadcn/ui on
 Vite, in a pnpm workspace. The usual list with a form comes from one definition; every other page is plain
@@ -42,6 +42,9 @@ packages/admin   The application shell with login, menu and routing; lists, form
 Business code goes in `apps`. `packages` never import from there, so a project can leave them as they are
 and [merge newer versions](docs/UPGRADING.md). [AGENTS.md](AGENTS.md) has the rules, the steps for a new
 feature, and what to know about the API.
+
+Coding agents find two skills in `.agents/skills`, which `.claude/skills` links to: `add-page` makes a page from
+the generated API client up to its menu entry, and `upgrade-template` merges a newer version.
 
 | To change | Go to |
 |---|---|
@@ -127,8 +130,10 @@ createAdminApp({
 }).mount("#root");
 ```
 
-It brings the menu, a page search (⌘K or Ctrl+K), the theme choice, the login page and the permission
-checks. When a new build has been deployed, open tabs offer to reload.
+It brings the menu, which can be reduced to icons, the way back above every page below it, a page search (⌘K or
+Ctrl+K), the theme choice, the login page and the permission checks. When the server ends a session, a dialog
+asks for a new login and the page keeps what was typed. When a new build has been deployed, open tabs offer
+to reload.
 
 What only your project needs goes in as an option. `apps/playground/src/main.tsx` uses most of them:
 
@@ -136,11 +141,26 @@ What only your project needs goes in as an option. `apps/playground/src/main.tsx
 |---|---|
 | `permission: null` on a page | A page for everyone who is logged in |
 | `href` instead of `path` in `pages` | A link to another website in the menu |
+| `{ title, icon, group, pages: […] }` in `pages` | A folder in the menu |
+| `menu: false` on a page | A page without a menu entry, such as "My account" |
+| `session.permissions` | Where permissions come from when the login response has none, see below |
 | `publicPages` | Pages that need no login |
 | `slots.AccountMenu`, `slots.Sidebar`, `slots.Tools` | Your own parts in the account menu, above the menu, and beside the title |
 | `wrapper` | A component around all pages, for contexts of your own |
 | `loginPage` | Another login page |
 | `locale` | The language of the menu, the dialogs, the dates and the rest of `packages` |
+
+The menu follows the permissions that the backend sends with the tokens. If yours does not send them, say how to
+find them out. Read them from the token, or ask the server; until it answers there is no menu, and a failure can
+be tried again:
+
+```ts
+session: {
+  store, login, logout,
+  permissions: (session) => rolePermissions(decodeJwt(session.accessToken).roles),
+  // or: async () => (await unwrap(api.myPermissionsList())).permissions ?? [],
+},
+```
 
 What has to be ready before the first page, such as a setting from the server, is an `await` before
 `createAdminApp`.
@@ -185,8 +205,8 @@ reverse proxy. Avatar uploads go straight to the file server, so its `file.cors`
 dashboard is opened from; the generated config allows `http://localhost:*` only.
 
 `sphere-telegram-layout` has no log service. For a backend made from it, delete
-`features/logs`, `features/overview`, which reads the same log, and their two entries in `routes.tsx`
-before you run `pnpm gen:api`. Both paths are under `apps/dash/src`.
+`features/logs`, `features/overview`, which reads the same log, their two entries in `routes.tsx`, and
+`"logs"` in `acl.ts` before you run `pnpm gen:api`. All of them are under `apps/dash/src`.
 
 The styles need a browser from 2024 or later (Chrome 123, Firefox 124, Safari 17.5), because of
 `light-dark()` in the theme and `AbortSignal.any` in the requests.

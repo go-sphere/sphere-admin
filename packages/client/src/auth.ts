@@ -63,7 +63,7 @@ export function createAuth(options: AuthOptions): Auth {
       if (!locks) await new Promise((resolve) => setTimeout(resolve, RACE_GRACE_MS));
       const winner = replaced(used.refreshToken);
       if (winner !== undefined) return winner;
-      store.set(null);
+      store.end();
       return null;
     }
   }

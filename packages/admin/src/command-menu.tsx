@@ -7,18 +7,23 @@ import {
   CommandList,
 } from "@sphere/ui/command";
 import { useNavigate } from "react-router";
-import type { NavItem } from "./app-shell";
 import { messages } from "./locale";
+import type { NavItem } from "./nav";
 
 /** Finds a page by its name. AppShell loads it when it is first opened. */
 export function CommandMenu(props: {
-  groups: readonly (readonly [group: string, items: readonly NavItem[]])[];
+  items: readonly NavItem[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { groups, open, onOpenChange } = props;
+  const { items, open, onOpenChange } = props;
   const navigate = useNavigate();
   const t = messages();
+  const entries = items.flatMap((item) => {
+    const { icon, group } = item;
+    if (!("pages" in item)) return [{ entry: item, icon, group, folder: "" }];
+    return item.pages.map((entry) => ({ entry, icon, group, folder: item.title }));
+  });
   return (
     <CommandDialog
       open={open}
@@ -31,23 +36,23 @@ export function CommandMenu(props: {
       <CommandInput placeholder={t.goTo} />
       <CommandList>
         <CommandEmpty>{t.noPageFound}</CommandEmpty>
-        {groups.map(([group, items]) => (
+        {[...Map.groupBy(entries, ({ group }) => group)].map(([group, found]) => (
           <CommandGroup key={group} heading={group}>
-            {items.map((item) => {
-              const { title, icon: Icon } = item;
-              const address = "href" in item ? item.href : item.path;
+            {found.map(({ entry, icon: Icon, folder }) => {
+              const address = "href" in entry ? entry.href : entry.path;
               return (
                 <CommandItem
                   key={address}
-                  value={`${title} ${address}`}
+                  value={`${folder} ${entry.title} ${address}`}
                   onSelect={() => {
                     onOpenChange(false);
-                    if ("href" in item) window.open(item.href, "_blank", "noreferrer");
-                    else navigate(item.path);
+                    if ("href" in entry) window.open(entry.href, "_blank", "noreferrer");
+                    else navigate(entry.path);
                   }}
                 >
                   <Icon />
-                  {title}
+                  {entry.title}
+                  {folder && <span className="text-muted-foreground">{folder}</span>}
                 </CommandItem>
               );
             })}

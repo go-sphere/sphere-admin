@@ -1,5 +1,4 @@
 import {
-  BackLink,
   BarChart,
   CodeBlock,
   CopyButton,
@@ -41,50 +40,47 @@ import { useProduct } from "./useProduct";
 export function ProductPage() {
   const query = useProduct(Number(useParams().id));
   return (
-    <>
-      <BackLink to="/products">Products</BackLink>
-      <QueryView query={query}>
-        {(product) => (
-          <>
-            <PageHeader title={product.name} description={categoryName(product.categoryId)}>
-              {product.status !== "recalled" && <Recall product={product} />}
-              <Button asChild>
-                <Link to={`/products/${product.id}/edit`}>
-                  <Pencil />
-                  Edit
-                </Link>
-              </Button>
-            </PageHeader>
-            {product.status === "recalled" && (
-              <Alert variant="warning" className="mb-4">
-                <TriangleAlert />
-                <AlertTitle>This product is recalled</AlertTitle>
-                <AlertDescription>{product.description || "No reason was given."}</AlertDescription>
-              </Alert>
-            )}
-            <PageTabs
-              tabs={[
-                { value: "details", label: "Details", content: <Details product={product} /> },
-                {
-                  value: "sales",
-                  label: "Sales",
-                  content: <Sales id={product.id} />,
-                },
-                {
-                  value: "data",
-                  label: "Raw data",
-                  content: (
-                    <Panel title="JSON">
-                      <CodeBlock text={JSON.stringify(product, null, 2)} />
-                    </Panel>
-                  ),
-                },
-              ]}
-            />
-          </>
-        )}
-      </QueryView>
-    </>
+    <QueryView query={query}>
+      {(product) => (
+        <>
+          <PageHeader title={product.name} description={categoryName(product.categoryId)}>
+            {product.status !== "recalled" && <Recall product={product} />}
+            <Button asChild>
+              <Link to={`/products/${product.id}/edit`}>
+                <Pencil />
+                Edit
+              </Link>
+            </Button>
+          </PageHeader>
+          {product.status === "recalled" && (
+            <Alert variant="warning" className="mb-4">
+              <TriangleAlert />
+              <AlertTitle>This product is recalled</AlertTitle>
+              <AlertDescription>{product.description || "No reason was given."}</AlertDescription>
+            </Alert>
+          )}
+          <PageTabs
+            tabs={[
+              { value: "details", label: "Details", content: <Details product={product} /> },
+              {
+                value: "sales",
+                label: "Sales",
+                content: <Sales id={product.id} />,
+              },
+              {
+                value: "data",
+                label: "Raw data",
+                content: (
+                  <Panel title="JSON">
+                    <CodeBlock text={JSON.stringify(product, null, 2)} />
+                  </Panel>
+                ),
+              },
+            ]}
+          />
+        </>
+      )}
+    </QueryView>
   );
 }
 

@@ -1,7 +1,7 @@
 import { createAdminApp, en, type Locale, zhCN } from "@sphere/admin";
 import logo from "./assets/logo.webp";
 import { pages, publicPages } from "./routes";
-import { login, logout, sessionStore } from "./session";
+import { login, logout, permissionsOf, sessionStore } from "./session";
 import { slots } from "./slots";
 import "./styles.css";
 import { WorkspaceProvider } from "./workspace";
@@ -18,7 +18,7 @@ const locale: Locale = {
 createAdminApp({
   title: "Playground",
   logo,
-  session: { store: sessionStore, login, logout },
+  session: { store: sessionStore, login, logout, permissions: permissionsOf },
   pages,
   publicPages,
   slots,

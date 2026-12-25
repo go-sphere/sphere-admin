@@ -4,7 +4,6 @@ import {
   DataTable,
   EmptyState,
   formatTime,
-  PageHeader,
   runAll,
   usePagedList,
 } from "@sphere/admin";
@@ -12,18 +11,20 @@ import { decodeJwt, unwrap } from "@sphere/client";
 import { Badge } from "@sphere/ui/badge";
 import { useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Monitor, Smartphone } from "lucide-react";
+import { useSyncExternalStore } from "react";
 import { api, type EntpbAdminSession, logout, sessionStore } from "../../api";
 import { describeDevice } from "./device";
 
-/** The uid of a refresh token is the ID of its session. */
-function currentSessionId(): number | undefined {
-  const session = sessionStore.get();
+/** The uid of a refresh token is the ID of its session. It changes with every refresh. */
+function useCurrentSessionId(): number | undefined {
+  const session = useSyncExternalStore(sessionStore.subscribe, sessionStore.get);
   return session ? decodeJwt(session.refreshToken).uid : undefined;
 }
 
 /** The caller's own sessions. The API does not list those of other admins. */
-export function SessionsPage() {
+export function Sessions() {
   const queryClient = useQueryClient();
+  const current = useCurrentSessionId();
   const list = usePagedList(["admin-sessions"], async (params) => {
     const { admin_sessions, total_size } = await unwrap(api.adminSessionListList(params));
     return { rows: admin_sessions, total: total_size };
@@ -38,12 +39,11 @@ export function SessionsPage() {
 
   async function revoke(id: number) {
     // Logging out also deletes the cookie, which revoking the session alone does not.
-    if (id === currentSessionId()) return logout();
+    if (id === current) return logout();
     await unwrap(api.adminSessionDeleteDelete(id));
     await queryClient.invalidateQueries({ queryKey: ["admin-sessions"] });
   }
 
-  const current = currentSessionId();
   const columns: Column<EntpbAdminSession>[] = [
     {
       header: "Device",
@@ -103,11 +103,13 @@ export function SessionsPage() {
   ];
 
   return (
-    <>
-      <PageHeader
-        title="My sessions"
-        description="Every token refresh ends a session and starts the next one."
-      />
+    <section aria-labelledby="sessions">
+      <h2 id="sessions" className="font-medium text-sm">
+        Sessions
+      </h2>
+      <p className="mt-1 mb-4 text-muted-foreground text-sm">
+        Where you are logged in. Every token refresh ends a session and starts the next one.
+      </p>
       <DataTable
         {...list}
         columns={columns}
@@ -126,6 +128,6 @@ export function SessionsPage() {
         )}
         empty={<EmptyState icon={KeyRound} title="No sessions" />}
       />
-    </>
+    </section>
   );
 }

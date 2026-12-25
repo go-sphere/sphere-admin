@@ -26,11 +26,22 @@ export function newSession(
 /** The one place that knows whether the user is logged in. Fits useSyncExternalStore. */
 export interface SessionStore {
   get(): Session | null;
+  /**
+   * The session that the server ended while this page was open, until someone logs in or out. With it
+   * the page can stay as it is and ask for a new login.
+   */
+  ended(): Session | null;
+  /** A login, or with null a logout. */
   set(session: Session | null): void;
+  /** The server no longer accepts the session. Every tab learns it. */
+  end(): void;
   /** Reads storage again, for a change made by another tab that has not been announced yet. */
   reload(): Session | null;
   subscribe(listener: () => void): () => void;
 }
+
+/** In storage in place of a session, which tells the other tabs that nobody chose to log out. */
+const ENDED = '"ended"';
 
 function parse(raw: string | null): Session | null {
   if (!raw) return null;
@@ -52,22 +63,28 @@ export function createSessionStore(key: string, storage: Storage = localStorage)
   const listeners = new Set<() => void>();
   let raw = storage.getItem(key);
   let current = parse(raw);
+  let ended: Session | null = null;
 
   function update(next: string | null) {
     if (next === raw) return;
     raw = next;
+    // A page that starts after the end has nothing to keep, so only one that saw the session remembers it.
+    ended = next === ENDED ? (current ?? ended) : null;
     current = parse(next);
     for (const listener of listeners) listener();
   }
 
+  function write(next: string | null) {
+    if (next === null) storage.removeItem(key);
+    else storage.setItem(key, next);
+    update(next);
+  }
+
   const store: SessionStore = {
     get: () => current,
-    set(session) {
-      const next = session && JSON.stringify(session);
-      if (next === null) storage.removeItem(key);
-      else storage.setItem(key, next);
-      update(next);
-    },
+    ended: () => ended,
+    set: (session) => write(session && JSON.stringify(session)),
+    end: () => write(ENDED),
     reload() {
       update(storage.getItem(key));
       return current;

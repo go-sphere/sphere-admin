@@ -1,4 +1,5 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@sphere/ui/select";
+import { cn } from "@sphere/ui/utils";
 import { createContext, type ReactNode, useContext, useState } from "react";
 
 const workspaces = ["Berlin", "Lisbon", "Shanghai"];
@@ -14,15 +15,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 }
 
 /** The slot `Sidebar`. */
-export function WorkspaceSelect() {
+export function WorkspaceSelect({ collapsed }: { collapsed: boolean }) {
   const { workspace, setWorkspace } = useWorkspace();
   return (
     <Select value={workspace} onValueChange={setWorkspace}>
       <SelectTrigger
         aria-label="Workspace"
-        className="w-full border-sidebar-border dark:bg-transparent dark:hover:bg-sidebar-accent/60"
+        className={cn(
+          "w-full border-sidebar-border dark:bg-transparent dark:hover:bg-sidebar-accent/60",
+          collapsed && "justify-center px-0 [&>svg]:hidden",
+        )}
       >
-        <SelectValue />
+        {collapsed ? workspace.slice(0, 1) : <SelectValue />}
       </SelectTrigger>
       <SelectContent position="popper">
         {workspaces.map((name) => (
