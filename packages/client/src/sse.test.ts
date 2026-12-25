@@ -11,10 +11,10 @@ function respond(...chunks: (string | Uint8Array)[]) {
       controller.close();
     },
   });
-  return new Response(body, { headers: { "Content-Type": "text/event-stream" } });
+  return { status: 200, data: body };
 }
 
-async function collect(response: Response) {
+async function collect(response: ReturnType<typeof respond>) {
   const messages: unknown[] = [];
   let error: unknown;
   try {
@@ -61,14 +61,14 @@ it("reports a stream without a terminator as interrupted", async () => {
   expect(error).toBeInstanceOf(StreamInterruptedError);
 });
 
-it("throws the JSON error of a stream that never started", async () => {
-  const response = Response.json(
-    { success: false, code: 0, message: "bad level" },
-    { status: 400 },
-  );
-  // This is how the generated client reports it.
-  await expect(readSSE(Promise.reject(response)).next()).rejects.toMatchObject({
-    status: 400,
-    message: "bad level",
+it("closes the connection when the reader stops early", async () => {
+  let closed = false;
+  const data = new ReadableStream<Uint8Array>({
+    start: (controller) => controller.enqueue(new TextEncoder().encode('data: {"n":1}\n\n')),
+    cancel: () => {
+      closed = true;
+    },
   });
+  for await (const _ of readSSE(Promise.resolve({ status: 200, data }))) break;
+  expect(closed).toBe(true);
 });

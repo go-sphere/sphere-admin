@@ -1,4 +1,4 @@
-import { errorFromBody, toApiError } from "./error";
+import { errorFromBody } from "./error";
 
 /** The connection ended without a "done" or "error" event, so the stream may be reopened. */
 export class StreamInterruptedError extends Error {
@@ -27,32 +27,23 @@ async function* readLines(body: ReadableStream<Uint8Array>): AsyncGenerator<stri
   }
 }
 
-/** The generated client rejects with the Response itself when the status is not 2xx. */
-async function settle(call: Promise<Response>): Promise<Response> {
-  try {
-    return await call;
-  } catch (cause) {
-    if (cause instanceof Response) return cause;
-    throw toApiError(cause);
-  }
-}
+/** What a call for readSSE needs: the body as it arrives, for as long as the stream is open. */
+export const sseRequest = { format: "stream", timeout: 0 } as const;
 
 /**
- * Yields the messages of a call to a sphere httpz.WithSSE endpoint and returns on its "done" event. Throws
- * ApiError on a failed response or an "error" event, and StreamInterruptedError when the connection
- * ends before either.
+ * Yields the messages of a call to a sphere httpz.WithSSE endpoint and returns on its "done" event:
+ * `readSSE(api.xxx(query, { ...sseRequest, signal }))`. Throws ApiError on a failed response or an "error"
+ * event, and StreamInterruptedError when the connection ends before either.
  */
-export async function* readSSE<T>(call: Promise<Response>): AsyncGenerator<T> {
-  const response = await settle(call);
-  if (!response.ok || !response.body) {
-    throw errorFromBody(response.status, await response.json().catch(() => null));
-  }
+export async function* readSSE<T>(call: Promise<{ status: number; data: T }>): AsyncGenerator<T> {
+  const { status, data: body } = await call;
+  if (!(body instanceof ReadableStream)) throw new Error("readSSE needs a call with sseRequest");
   let event = "";
   let data: string[] = [];
-  for await (const line of readLines(response.body)) {
+  for await (const line of readLines(body)) {
     if (line === "") {
       if (event === "done") return;
-      if (event === "error") throw errorFromBody(response.status, JSON.parse(data.join("\n")));
+      if (event === "error") throw errorFromBody(status, JSON.parse(data.join("\n")));
       if (data.length > 0) yield JSON.parse(data.join("\n"));
       event = "";
       data = [];

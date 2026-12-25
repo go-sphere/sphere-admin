@@ -11,6 +11,6 @@ export default defineConfig({
   // The React Compiler memoizes components and hooks, so the code does not need useMemo or memo.
   plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
   base: "./",
-  build: { chunkSizeWarningLimit: 600 },
+  build: { chunkSizeWarningLimit: 700 },
   server: { proxy: { "/api": backend } },
 });

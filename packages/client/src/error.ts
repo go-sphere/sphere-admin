@@ -1,3 +1,5 @@
+import { AxiosError, isAxiosError, isCancel } from "axios";
+
 /** A failed API call. */
 export class ApiError extends Error {
   /** The HTTP status, or 0 when no response arrived. */
@@ -21,19 +23,20 @@ interface ErrorBody {
 }
 
 export function errorFromBody(status: number, body: unknown): ApiError {
-  const { code, message, error } = (body ?? {}) as ErrorBody;
+  // A proxy may answer with an HTML page.
+  const { code, message, error } = (typeof body === "object" ? (body ?? {}) : {}) as ErrorBody;
   return new ApiError(status, code ?? 0, message || error || `Request failed (${status})`);
 }
 
-/** Turns what the generated client or fetch throws into an ApiError. Aborts pass through unchanged. */
+/** Turns what axios or fetch throws into an ApiError. A cancellation passes through unchanged. */
 export function toApiError(cause: unknown): unknown {
-  if (cause instanceof ApiError) return cause;
-  if (cause instanceof DOMException && cause.name === "AbortError") return cause;
-  // The generated client throws its Response, with "error" holding the parsed body, or the parse
-  // failure when a proxy answered with something else than JSON.
-  if (cause instanceof Response) {
-    const { error } = cause as Response & { error?: unknown };
-    return errorFromBody(cause.status, error instanceof Error ? null : error);
+  if (isAxiosError(cause) && !isCancel(cause)) {
+    if (cause.response) return errorFromBody(cause.response.status, cause.response.data);
+    if (cause.code === AxiosError.ETIMEDOUT) {
+      return new ApiError(0, 0, "The server took too long to answer");
+    }
+    // What the fetch of createAuth threw, such as the ApiError of a refresh.
+    if (cause.cause) return toApiError(cause.cause);
   }
   // fetch rejects with a TypeError when the server cannot be reached.
   if (cause instanceof TypeError) return new ApiError(0, 0, "Cannot reach the server");
@@ -44,15 +47,11 @@ export function toApiError(cause: unknown): unknown {
  * Awaits a call of the generated client and returns the payload inside sphere's
  * httpz.DataResponse envelope. Throws ApiError on failure.
  */
-export async function unwrap<T>(
-  call: Promise<Response & { data: { data?: T } | null }>,
-): Promise<T> {
-  let response: Awaited<typeof call>;
-  try {
-    response = await call;
-  } catch (cause) {
-    throw toApiError(cause);
+export async function unwrap<T>(call: Promise<{ status: number; data: { data?: T } }>): Promise<T> {
+  const { status, data: envelope } = await call;
+  // axios hands over a body that is not JSON as text.
+  if (!envelope || typeof envelope !== "object") {
+    throw new ApiError(status, 0, "The server did not answer with JSON");
   }
-  if (!response.data) throw new ApiError(response.status, 0, "The server did not answer with JSON");
-  return response.data.data as T;
+  return envelope.data as T;
 }

@@ -1,8 +1,7 @@
 import { errorMessage } from "@sphere/admin";
-import { ApiError, readSSE, unwrap } from "@sphere/client";
+import { ApiError, readSSE, sseRequest, unwrap } from "@sphere/client";
 import { useEffect, useState } from "react";
 import { api } from "../../api";
-import type { ApiDashV1TailResponse } from "../../api/generated";
 import { append, emptyBuffer, prepend } from "./log-buffer";
 
 const HISTORY_PAGE = 200;
@@ -31,9 +30,7 @@ export function useLogTail(minLevel: string, backfill = 200) {
       while (!signal.aborted) {
         try {
           const query = { ...cursor, tail_limit: backfill, min_level: minLevel };
-          for await (const frame of readSSE<ApiDashV1TailResponse>(
-            api.logsTailList(query, { signal }),
-          )) {
+          for await (const frame of readSSE(api.logsTailList(query, { ...sseRequest, signal }))) {
             if (signal.aborted) return;
             cursor = {
               stream_id: frame.stream_id,

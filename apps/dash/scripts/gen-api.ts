@@ -15,7 +15,7 @@ await generateApi({
   input: snapshot,
   output: join(app, "src/api"),
   fileName: "generated.ts",
-  httpClientType: "fetch",
+  httpClientType: "axios",
   singleHttpClient: true,
   extractRequestBody: true,
   extractResponseBody: true,
