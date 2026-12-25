@@ -77,14 +77,17 @@ export function QueryView<T>(props: {
   );
 }
 
-/** Labelled values of one record, for a Panel. */
+/** Labelled values of one record, one per line, for a Panel. The columns match those of FormSection. */
 export function Facts({ items }: { items: { label: string; value: ReactNode }[] }) {
   return (
-    <dl className="grid grid-cols-2 gap-x-8 gap-y-5 px-5 pt-3 pb-5 lg:grid-cols-4">
+    <dl className="mt-2 divide-y border-t text-sm">
       {items.map(({ label, value }) => (
-        <div key={label} className="min-w-0">
-          <dt className="text-muted-foreground text-xs">{label}</dt>
-          <dd className="mt-1 break-words text-sm tabular-nums">{value}</dd>
+        <div
+          key={label}
+          className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-8 px-5 py-3.5 md:grid-cols-[16rem_minmax(0,1fr)]"
+        >
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd className="break-words tabular-nums">{value}</dd>
         </div>
       ))}
     </dl>

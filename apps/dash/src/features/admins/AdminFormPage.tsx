@@ -116,7 +116,7 @@ function AdminForm({ admin, cancelTo }: { admin?: EntpbAdmin; cancelTo: string }
       }
     >
       <FormSection title="Profile" description="How the account appears to other admins.">
-        <FieldGroup>
+        <FieldGroup className="xl:grid xl:grid-cols-2 xl:items-start">
           <Field>
             <FieldLabel htmlFor="avatar">Avatar</FieldLabel>
             <div className="flex items-center gap-4">
@@ -162,7 +162,7 @@ function AdminForm({ admin, cancelTo }: { admin?: EntpbAdmin; cancelTo: string }
         title="Login"
         description={admin && "A new password ends all sessions of the account."}
       >
-        <FieldGroup>
+        <FieldGroup className="xl:grid xl:grid-cols-2 xl:items-start">
           <Field>
             <FieldLabel htmlFor="username">Username</FieldLabel>
             <Input
@@ -195,7 +195,7 @@ function AdminForm({ admin, cancelTo }: { admin?: EntpbAdmin; cancelTo: string }
             : "Without a role the account can log in but not open any page."
         }
       >
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 xl:gap-x-7">
           {roleOptions.data?.map((role) => (
             <FieldLabel key={role} htmlFor={`role-${role}`}>
               <Field orientation="horizontal" data-disabled={isSelf}>

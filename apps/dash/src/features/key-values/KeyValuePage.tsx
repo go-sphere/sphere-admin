@@ -71,16 +71,6 @@ function Entry({ id, entry, list }: { id: number; entry: EntpbKeyValueStore; lis
         )}
       </PageHeader>
       <div className="grid grid-cols-1 gap-4">
-        <Panel title="Entry">
-          <Facts
-            items={[
-              { label: "Type", value: <Badge variant="secondary">{kind}</Badge> },
-              { label: "Size", value: formatSize(size) },
-              { label: "Created", value: formatTime(entry.created_at) },
-              { label: "Updated", value: formatTime(entry.updated_at) },
-            ]}
-          />
-        </Panel>
         <Panel
           title="Value"
           aside={
@@ -103,6 +93,16 @@ function Entry({ id, entry, list }: { id: number; entry: EntpbKeyValueStore; lis
               </pre>
             )}
           </div>
+        </Panel>
+        <Panel title="Entry">
+          <Facts
+            items={[
+              { label: "Type", value: <Badge variant="secondary">{kind}</Badge> },
+              { label: "Size", value: formatSize(size) },
+              { label: "Created", value: formatTime(entry.created_at) },
+              { label: "Updated", value: formatTime(entry.updated_at) },
+            ]}
+          />
         </Panel>
       </div>
     </>

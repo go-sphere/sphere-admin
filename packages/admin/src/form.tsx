@@ -14,7 +14,7 @@ export function FormCard(props: {
   const { state } = useLocation();
   return (
     <form
-      className="max-w-4xl divide-y rounded-xl border bg-card shadow-xs"
+      className="divide-y rounded-xl border bg-card shadow-xs"
       onSubmit={(event) => {
         event.preventDefault();
         props.onSave(new FormData(event.currentTarget));
@@ -38,14 +38,14 @@ export function FormCard(props: {
 /** Related fields, with what they are about at the left, or above them on a narrow screen. */
 export function FormSection(props: { title: string; description?: string; children: ReactNode }) {
   return (
-    <section className="grid gap-x-8 gap-y-5 p-6 md:grid-cols-3">
+    <section className="grid grid-cols-1 gap-x-8 gap-y-5 p-6 md:grid-cols-[16rem_minmax(0,1fr)]">
       <div>
         <h2 className="font-medium text-sm">{props.title}</h2>
         {props.description && (
           <p className="mt-1 text-muted-foreground text-sm">{props.description}</p>
         )}
       </div>
-      <div className="min-w-0 md:col-span-2">{props.children}</div>
+      <div>{props.children}</div>
     </section>
   );
 }

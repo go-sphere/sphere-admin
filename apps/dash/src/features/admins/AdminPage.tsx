@@ -68,6 +68,8 @@ export function AdminPage() {
             <Panel title="Account">
               <Facts
                 items={[
+                  { label: "Username", value: admin.username },
+                  { label: "Nickname", value: admin.nickname || "—" },
                   { label: "ID", value: id },
                   {
                     label: "Roles",

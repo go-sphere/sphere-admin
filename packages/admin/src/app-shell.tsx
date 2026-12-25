@@ -142,9 +142,7 @@ export function AppShell({ title, logo, items, onLogout }: ShellProps) {
       </header>
       {/* The key makes every page start at the top and with a state of its own. */}
       <main key={pathname} className="min-h-0 min-w-0 flex-1 overflow-auto p-4 md:p-8">
-        <div className="mx-auto h-full max-w-7xl">
-          <Outlet />
-        </div>
+        <Outlet />
       </main>
     </div>
   );

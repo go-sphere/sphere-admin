@@ -52,7 +52,9 @@ A change is done when `pnpm check` and `pnpm build` pass.
   ghost icons. A red button appears only inside the confirmation.
 - In a table, put a second fact under the first (`text-xs text-muted-foreground`) before adding a column.
   Secondary columns are muted; numbers and times use `tabular-nums`.
-- Look at a new page in light, dark and at 390 px, with no rows and with long values.
+- Pages, cards and forms fill the width; nothing sets a `max-w-*` on them. Use the room for a second column
+  (`xl:grid-cols-2`), not for longer inputs.
+- Look at a new page in light, dark, at 390 px and at 2000 px, with no rows and with long values.
 
 ## What the API does not tell you
 
