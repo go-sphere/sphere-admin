@@ -1,10 +1,10 @@
 import { ApiError } from "@sphere/client";
 import { afterEach, expect, it } from "vitest";
-import { errorMessage } from "./error-message";
-import { formatDate } from "./format";
 import { setLocale } from "./locale";
 import { en } from "./locales/en";
 import { zhCN } from "./locales/zh-CN";
+import { errorMessage } from "./parts/error-message";
+import { formatDate } from "./parts/format";
 
 afterEach(() => setLocale(en));
 

@@ -2,7 +2,8 @@ packages:
   - apps/*
   - packages/*
 
-# Every version lives here; package.json files say "catalog:".
+# Every version lives here; package.json files say "catalog:". With strict, pnpm add refuses another version.
+catalogMode: strict
 catalog:
   "@babel/core": ^7.29.0
   "@biomejs/biome": ^2.6.12

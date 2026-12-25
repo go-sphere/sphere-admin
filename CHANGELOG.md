@@ -81,6 +81,10 @@ Users log in once more, because a stored session without permissions is not used
   | A cancelled call throws a `CanceledError` | An `AbortError` |
 
 - The examples moved from `apps/dash/src/features/examples` to an app of their own, `apps/playground`.
+- `packages/admin/src` is divided into `shell`, `list`, `form`, `crud` and `parts`. Imports from `@sphere/admin` stay
+  as they are. Git follows the files if you changed one.
+- `pnpm add` writes the version of a new package into the catalog in `pnpm-workspace.yaml`, and refuses another
+  version of one that is there.
 - The build puts the libraries that every page needs into a file of their own, so that a new version of the
   app does not make browsers load them again. This needs the cache headers that the backend templates send
   from the same date.

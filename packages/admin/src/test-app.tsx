@@ -4,8 +4,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { render } from "vitest-browser-react";
-import { AuthProvider } from "./auth";
-import { createQueryClient } from "./query";
+import { AuthProvider } from "./shell/auth";
+import { createQueryClient } from "./shell/query";
 import "@sphere/ui/theme.css";
 
 /**

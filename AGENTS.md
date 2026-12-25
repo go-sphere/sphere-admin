@@ -12,7 +12,11 @@
 - Never edit `apps/dash/src/api/generated.ts` or `apps/dash/swagger.json`; run `pnpm gen:api`.
 - `packages/ui/src/*.tsx` are shadcn/ui components with their imports adapted. Add one when a page needs
   it, and keep changes to them small.
-- Versions live in the catalog of `pnpm-workspace.yaml`.
+- Versions live in the catalog of `pnpm-workspace.yaml`, and pnpm refuses others. A package declares what it
+  imports, also what only its tests import.
+- `packages/admin/src` has `shell` (login, permissions, menu, routing), `list`, `form`, `crud`, which is made of
+  those three, and `parts` for everything smaller. `parts` imports none of the others. What an app may use is
+  exported in `index.ts`; there is no other way in.
 - Look for a ready-made part before you write one: the tables below list them, and `apps/playground`
   shows them at work. A part that a second feature needs moves to `packages/admin`.
 - Server state belongs in TanStack Query; the page, filters, sorting and the open tab in the URL; form
@@ -26,7 +30,7 @@
 
 A change is done when `pnpm check` and `pnpm build` pass. `*.test.ts` files run in Node and test plain
 functions. `*.test.tsx` files run in the installed Chrome and test what a user does; see
-`packages/admin/src/form.test.tsx`.
+`packages/admin/src/form/form.test.tsx`.
 
 ## Add a feature
 
@@ -190,7 +194,7 @@ All of them come from `@sphere/admin`.
 | `RowsField` with `mode="array"` | A list of rows with fields of their own |
 
 `FieldGrid` puts fields in two columns; `wide` spans both. For another kind of control, write a field in
-`fields.tsx` and add it to `use-admin-form.ts`.
+`packages/admin/src/form/fields.tsx` and add it to `use-admin-form.ts` beside it.
 
 The three upload fields also take files that are dropped or pasted, and have `maxSize`.
 
