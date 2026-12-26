@@ -250,4 +250,4 @@ A newer version is a `git merge` for a project that [kept the history](#start-a-
 
 ## License
 
-MIT
+**sphere-admin** is released under the MIT license. [See LICENSE](LICENSE) for details.
