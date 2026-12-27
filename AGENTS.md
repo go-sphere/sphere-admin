@@ -235,6 +235,8 @@ Elsewhere: `FormDialog`, `PageTabs`, `CodeBlock`, `Combobox`, `DatePicker`, `Seg
 | Each proto error enum counts its codes from the same start: 1000 is a wrong password and also a revoked session | Decide by `error.status`, or by `error.code` only right after a call whose enum you know |
 | Updates replace every field except an empty `password` or `roles`, which mean "unchanged" | Send the whole object |
 | Changing an admin's password ends all of that admin's sessions. `AccountService.ChangePassword` ends all but this one, and returns a new session for it | Change one's own on the account page only, with `changePassword` |
+| An access token ends with its session, and a refresh ends the session it came from. The server reads the roles on every request | Expect a 401 or 403 at any time; `createAuth` sends a call again after a 401 |
+| The `auth_token` cookie counts for GET only | Send other requests through `api`, which sets the header |
 | `AccountService` and the upload need a login but no permission | `uploadImage` works on every page |
 | An SSE stream ends with `done` or `error`; anything else is an interruption | `readSSE` tells them apart; reconnect with a cursor. The timeout ends with the first message; pass `timeout: 0` when that may take long |
 | The log keeps a limited number of entries and starts empty with each server process | The overview shows the time before the oldest one as unknown, not as quiet |

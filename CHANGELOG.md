@@ -98,6 +98,10 @@ Users log in once more, because a stored session without permissions is not used
   from the same date.
 - The pager of a `DataTable` stays at the bottom of the screen while the list scrolls. Something of your own that
   sticks there on the same page needs `bottom-[calc(4rem-var(--page-padding))]` to stand above it.
+- "My account" says that an ended session is logged out at once: the backend templates from the same date check the
+  session on every request. With an older backend the device keeps access for up to an hour. They also
+  read the `auth_token` cookie for GET only, so a request of your own that sends no header and is not a GET
+  gets a 401: use `api`.
 
 ### Fixed
 

@@ -93,7 +93,7 @@ export function Sessions() {
             variant="outline"
             size="sm"
             title={session.id === current ? "Log out here?" : "End this session?"}
-            description="The device keeps access until its current token expires, within an hour."
+            description="The device has to log in again."
             onConfirm={() => revoke(session.id ?? 0)}
           >
             {session.id === current ? "Log out" : "End"}
@@ -120,7 +120,7 @@ export function Sessions() {
             variant="outline"
             size="sm"
             title={`End ${sessions.length === 1 ? "this session" : `${sessions.length} sessions`}?`}
-            description="The devices keep access until their current token expires, within an hour."
+            description="The devices have to log in again."
             onConfirm={() => revokeAll(sessions)}
           >
             End
